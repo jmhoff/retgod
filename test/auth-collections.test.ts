@@ -41,12 +41,36 @@ describe('login', () => {
     expect(res.headers.get('Set-Cookie')).toMatch(/^__Host-session=[A-Za-z0-9_-]{43}; Path=\/; HttpOnly; Secure; SameSite=Lax; Max-Age=\d+$/);
   });
 
-  it('refuses addresses that are neither users nor invited, without sending mail', async () => {
+  it('answers strangers like everyone else but sends them nothing, and no code works', async () => {
     const before = app.sent.length;
-    const res = await client(app).call('POST', '/api/auth/start', { email: 'fremmed@example.test' });
-    expect(res.status).toBe(403);
-    expect(res.data!.error.code).toBe('NOT_INVITED');
+    const c = client(app);
+    const res = await c.call('POST', '/api/auth/start', { email: 'fremmed@example.test' });
+    expect(res.status).toBe(200);
+    expect(Object.keys(res.data!).sort()).toEqual(['attempt_id', 'expires_in']);
     expect(app.sent.length).toBe(before);
+    const verify = await c.call('POST', '/api/auth/verify', { attempt_id: res.data!.attempt_id, code: '123456' });
+    expect(verify.data!.error.code).toBe('INVALID_LOGIN_CODE');
+  });
+
+  it('counts parallel guesses and lets a code be used only once', async () => {
+    const c = client(app);
+    const start = await c.call('POST', '/api/auth/start', { email: OWNER });
+    const attempt_id = start.data!.attempt_id;
+    const real = app.sent.at(-1)!.subject.match(/\d{6}/)![0];
+    const wrong = real === '000000' ? '111111' : '000000';
+    const guesses = await Promise.all(Array.from({ length: 12 }, () => client(app).call('POST', '/api/auth/verify', { attempt_id, code: wrong })));
+    expect(guesses.filter((g) => g.data!.error.code === 'INVALID_LOGIN_CODE').length).toBeLessThanOrEqual(4);
+    expect((await c.call('POST', '/api/auth/verify', { attempt_id, code: real })).data!.error.code).toBe('LOGIN_CODE_EXPIRED');
+
+    const again = await c.call('POST', '/api/auth/start', { email: OWNER });
+    const code = app.sent.at(-1)!.subject.match(/\d{6}/)![0];
+    const both = await Promise.all([0, 1].map(() => client(app).call('POST', '/api/auth/verify', { attempt_id: again.data!.attempt_id, code })));
+    expect(both.map((r) => r.status).sort()).toEqual([200, 400]);
+  });
+
+  it('uses a plain, non-Secure cookie locally (http)', async () => {
+    const { sessionCookie } = await import('../src/services/sessions.ts');
+    expect(sessionCookie({ ...app.env, APP_ENV: 'local' }, 'x'.repeat(43))).toMatch(/^session=x{43}; Path=\/; HttpOnly; SameSite=Lax; Max-Age=\d+$/);
   });
 
   it('counts down wrong codes and expires the attempt after five', async () => {
@@ -99,6 +123,11 @@ describe('invitations', () => {
     expect(me.data!.current_collection_id).toBe(collectionId);
     expect(me.data!.collections[0]).toMatchObject({ role: 'member', member_count: 2 });
 
+    // Members see names, and only their own email address.
+    const members = (await guest.call('GET', `/api/collections/${collectionId}/members`)).data!.members;
+    expect(members.find((m: { name: string }) => m.name === 'Jacob').email).toBeNull();
+    expect(members.find((m: { name: string | null }) => m.name === null).email).toBe('mormor@example.test');
+
     // Now a user, they can log in again without the link.
     expect((await client(app).login('mormor@example.test')).status).toBe(200);
   });
@@ -136,6 +165,24 @@ describe('invitations', () => {
     const verify = await guest.call('POST', '/api/auth/verify', { attempt_id: start.data!.attempt_id, code });
     expect(verify.data!.error.code).toBe('NOT_INVITED');
     expect(guest.loggedIn).toBe(false);
+  });
+
+  it('still logs you in when the invitation cannot be used (too many collections)', async () => {
+    const { owner, collectionId } = await ownerWithCollection();
+    const busy = client(app);
+    await busy.login('travl@example.test', await inviteLink(owner, collectionId));
+    for (let i = 1; i < 20; i++) expect((await busy.call('POST', '/api/collections', { name: `Samling ${i}` })).status).toBe(201);
+
+    const other = client(app);
+    await other.login('arrangoer@example.test', await inviteLink(owner, collectionId));
+    await other.call('POST', '/api/collections', { name: 'Klubben' });
+    const club = (await other.call('GET', '/api/me')).data!.current_collection_id as string;
+
+    const again = client(app);
+    const res = await again.login('travl@example.test', await inviteLink(other, club));
+    expect(res.status).toBe(200);
+    expect(res.data).toMatchObject({ joined_collection_id: null, join_error: 'TOO_MANY_COLLECTIONS' });
+    expect((await again.call('GET', '/api/me')).status).toBe(200);
   });
 
   it('lets a logged-in user join another collection with a link', async () => {

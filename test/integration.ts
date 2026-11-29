@@ -35,7 +35,8 @@ export async function startApp(): Promise<TestApp> {
   const sent: TestApp['sent'] = [];
   const env: Env = {
     ...proxy.env,
-    APP_ENV: 'local',
+    // 'preview' so cookies are the production ones (__Host-, Secure); EMAIL is the fake below.
+    APP_ENV: 'preview',
     OWNER_EMAIL: OWNER,
     EMAIL_FROM: 'login@retgod.test',
     EMAIL: {

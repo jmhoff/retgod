@@ -35,7 +35,8 @@ interface Me {
 interface Member {
   id: string;
   name: string | null;
-  email: string;
+  /** Only your own; other members' addresses are not shared. */
+  email: string | null;
   role: Role;
 }
 
@@ -182,12 +183,16 @@ function bindLogin(): void {
       if (!loginAttempt) return showEmailStep();
       setLoginError('');
       try {
-        await api('POST', '/api/auth/verify', { attempt_id: loginAttempt.id, code: codeInput.value });
-        // The server joined the invitation's collection during login.
+        const result = await api<{ join_error: string | null }>('POST', '/api/auth/verify', {
+          attempt_id: loginAttempt.id,
+          code: codeInput.value,
+        });
+        // The server joined the invitation's collection during login (or says why it could not).
         storage.set(PENDING_INVITE_KEY, null);
         loginAttempt = null;
         await loadMe();
         await enterApp();
+        if (result.join_error) showToast(errorMessage(new ApiClientError(409, result.join_error)), 'error');
       } catch (error) {
         const left = error instanceof ApiClientError ? error.extra.attempts_left : undefined;
         setLoginError(typeof left === 'number' ? t('auth.attemptsLeft', { count: left }) : errorMessage(error));
@@ -356,7 +361,8 @@ async function refreshMembers(collectionId: string): Promise<void> {
         text.className = 'list-text';
         const name = document.createElement('span');
         name.className = 'list-title';
-        name.textContent = member.id === me?.user.id ? `${member.name ?? member.email} (${t('collections.you')})` : (member.name ?? member.email);
+        const label = member.name ?? member.email ?? t('collections.unnamed');
+        name.textContent = member.id === me?.user.id ? `${label} (${t('collections.you')})` : label;
         const meta = document.createElement('span');
         meta.className = 'list-meta';
         meta.textContent = t(member.role === 'owner' ? 'collections.roleOwner' : 'collections.roleMember');

@@ -34,12 +34,13 @@ export async function patchCollection(ctx: AuthedCtx, collectionId: string): Pro
 export async function getMembers(ctx: AuthedCtx, collectionId: string): Promise<Response> {
   const role = await requireRole(ctx.env.DB, collectionId, ctx.user.id, 'any');
   const { results } = await ctx.env.DB.prepare(
-    `SELECT u.id, u.name, u.email, m.role, m.joined_at
+    // Other members' email addresses are not shared: a link can be forwarded beyond the family.
+    `SELECT u.id, u.name, CASE WHEN u.id = ? THEN u.email END AS email, m.role, m.joined_at
        FROM collection_members m JOIN users u ON u.id = m.user_id
       WHERE m.collection_id = ?
       ORDER BY m.role = 'owner' DESC, COALESCE(u.name, u.email) COLLATE NOCASE`,
   )
-    .bind(collectionId)
+    .bind(ctx.user.id, collectionId)
     .all();
   return json({ members: results, your_role: role, active_invites: await countActiveInvites(ctx.env.DB, collectionId) });
 }

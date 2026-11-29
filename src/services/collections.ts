@@ -87,6 +87,10 @@ export interface ValidInvite {
 /** The invite for a token, if it exists, has not expired and has not been revoked. */
 export async function findValidInvite(db: D1Database, token: unknown): Promise<ValidInvite | null> {
   if (typeof token !== 'string' || !TOKEN_PATTERN.test(token)) return null;
+  return findValidInviteByHash(db, await sha256Hex(token));
+}
+
+export async function findValidInviteByHash(db: D1Database, tokenHash: string): Promise<ValidInvite | null> {
   return db
     .prepare(
       `SELECT i.id, i.collection_id, c.name AS collection_name, u.name AS invited_by
@@ -95,7 +99,7 @@ export async function findValidInvite(db: D1Database, token: unknown): Promise<V
          LEFT JOIN users u ON u.id = i.created_by
         WHERE i.token_hash = ? AND i.revoked_at IS NULL AND i.expires_at > ?`,
     )
-    .bind(await sha256Hex(token), nowIso())
+    .bind(tokenHash, nowIso())
     .first<ValidInvite>();
 }
 

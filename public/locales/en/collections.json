@@ -151,5 +151,9 @@
   "revoked": {
     "text": "Invitations withdrawn",
     "context": "Toast after withdrawing"
+  },
+  "unnamed": {
+    "text": "No name yet",
+    "context": "Shown in the member list for a member who has not set a name"
   }
 }

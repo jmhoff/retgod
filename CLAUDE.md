@@ -19,7 +19,10 @@ when a decision changes.
 ## Accounts and access
 
 - Login is a 6-digit code by email only (`src/routes/auth.ts`). Codes, session tokens and invite tokens
-  are stored only as SHA-256 hashes (KV / D1). Session cookie `__Host-session` (HttpOnly, Secure, Lax).
+  are stored only as SHA-256 hashes (KV / D1). Session cookie `__Host-session` (HttpOnly, Secure, Lax;
+  plain `session` without Secure when `APP_ENV=local`). Login attempts are in D1 so counting tries and
+  using up a code are atomic. `/api/auth/start` answers the same whether or not the address has access.
+- Members see each other's names, never each other's email addresses.
 - Invite-only: existing users, the `OWNER_EMAIL` secret, or someone holding a valid invitation link.
   The owner gets the first collection ("Familien") on first login.
 - Every API write must come from our own Origin and send JSON (`src/index.ts`, `readJson()`).
@@ -56,7 +59,9 @@ and open PRs against `preview`.
 - **AI:** only through `generateJson()` (AI binding, JSON answers, a `tag` per caller). Never log prompts or recipe text.
 - **Design tokens:** colours, radii, font sizes only via the variables in `:root` of `public/app.css`.
   Exceptions: `theme-color` in `index.html` (a meta tag cannot read CSS variables; keep it equal to
-  `--color-bg`) and the brand name in `<title>`, which stays as the fallback if texts fail to load.
+  `--color-bg`), the brand name in `<title>`, which stays as the fallback if texts fail to load, and
+  the login email (`src/services/email.ts`: email clients ignore stylesheets — keep its values equal to
+  the tokens by hand).
   Body text ≥ 17px, tap targets ≥ 44px, zoom always allowed. No emojis in the UI.
 - **No `alert()`/`confirm()`/`prompt()`.** Use `confirmAction()`, `showToast()` and `<dialog class="sheet">` (`frontend/ui.ts`).
 - **User data into the DOM only via `textContent`**, never `innerHTML`.
