@@ -16,8 +16,9 @@
   // Private bucket: no public access, no r2.dev and no custom domain. Only this Worker reads it.
   "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "retgod-photos-local" }],
   "kv_namespaces": [{ "binding": "SESSIONS", "id": "local" }],
-  // Never the prod gateway from a developer machine.
-  "vars": { "APP_ENV": "local", "AI_GATEWAY_ID": "retgod-preview" },
+  // No AI binding locally: it always runs remote and would need `wrangler login`
+  // (add "ai": { "binding": "AI" } here to try AI from a developer machine).
+  "vars": { "APP_ENV": "local" },
 
   // ─── Environments ───────────────────────────────────────────────────────────
   // Bindings are not inherited by named environments, so each lists all of them.
@@ -32,9 +33,10 @@
       ],
       "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "retgod-photos-preview" }],
       "kv_namespaces": [{ "binding": "SESSIONS", "id": "REPLACE_WITH_PREVIEW_KV_ID" }],
+      // Gemini via AI Gateway, billed by Cloudflare — no API key.
       "ai": { "binding": "AI" },
       "routes": [{ "pattern": "preview.retgod.dk", "custom_domain": true }],
-      "vars": { "APP_ENV": "preview", "AI_GATEWAY_ID": "retgod-preview" }
+      "vars": { "APP_ENV": "preview" }
     },
     "prod": {
       "name": "retgod",
@@ -44,12 +46,13 @@
       ],
       "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "retgod-photos" }],
       "kv_namespaces": [{ "binding": "SESSIONS", "id": "REPLACE_WITH_PROD_KV_ID" }],
+      // Gemini via AI Gateway, billed by Cloudflare — no API key.
       "ai": { "binding": "AI" },
       "routes": [
         { "pattern": "retgod.dk", "custom_domain": true },
         { "pattern": "www.retgod.dk", "custom_domain": true }
       ],
-      "vars": { "APP_ENV": "prod", "AI_GATEWAY_ID": "retgod" }
+      "vars": { "APP_ENV": "prod" }
     }
   }
 }

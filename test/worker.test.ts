@@ -42,7 +42,7 @@ describe('worker', () => {
   });
 
   it('reports health without details', async () => {
-    const healthy = await call('https://preview.retgod.dk/api/health', fakeEnv({ AI: fakeAi(), GEMINI_API_KEY: 'k' }));
+    const healthy = await call('https://preview.retgod.dk/api/health', fakeEnv({ AI: fakeAi() }));
     expect(healthy.status).toBe(200);
     expect(await healthy.json()).toEqual({ ok: true, env: 'preview', checks: { db: true, photos: true, sessions: true, ai: true } });
 

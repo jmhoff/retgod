@@ -8,11 +8,22 @@ export function fakeEnv(overrides: Partial<Env> = {}): Env {
     PHOTOS: { head: async () => null } as unknown as R2Bucket,
     SESSIONS: { get: async () => null } as unknown as KVNamespace,
     APP_ENV: 'preview',
-    AI_GATEWAY_ID: 'retgod-preview',
     ...overrides,
   };
 }
 
-export function fakeAi(url = 'https://gateway.ai.cloudflare.com/v1/acct/retgod-preview/google-ai-studio'): Ai {
-  return { gateway: () => ({ getUrl: async () => url }) } as unknown as Ai;
+export interface AiCall {
+  model: string;
+  input: Record<string, unknown>;
+  options?: { tags?: string[] };
+}
+
+/** An AI binding whose run() records the call and answers with `answer` (or throws it). */
+export function fakeAi(answer: unknown | (() => Promise<unknown>) = {}, calls: AiCall[] = []): Ai {
+  return {
+    run: async (model: string, input: Record<string, unknown>, options?: { tags?: string[] }) => {
+      calls.push({ model, input, options });
+      return typeof answer === 'function' ? (answer as () => Promise<unknown>)() : answer;
+    },
+  } as unknown as Ai;
 }

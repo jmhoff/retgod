@@ -1,6 +1,6 @@
 # Claude Code instructions for Ret godt
 
-Family recipe app on Cloudflare (Worker + D1 + KV + private R2 + Gemini via AI Gateway), built on the
+Family recipe app on Cloudflare (Worker + D1 + KV + private R2 + Gemini via the AI binding), built on the
 same patterns as Frosti (`jmhoff/freezer-app`). The plan is the Claude Docs doc "Ret godt – plan (udkast)"
 (https://claude.ai/artifact/FKuvnynjmHBgbG2cYZraUn) — read it before larger changes and keep it in sync
 when a decision changes.
@@ -9,7 +9,7 @@ when a decision changes.
 
 - `src/index.ts` — Worker entry: `www` → bare domain, `/api/*` routes, everything else → static assets
   (`run_worker_first: true`, so the Worker decides what is public). Security headers in `src/security.ts`.
-- `src/routes/` — API routes. `src/services/gemini.ts` — the only way to call Gemini (through AI Gateway).
+- `src/routes/` — API routes. `src/services/gemini.ts` — the only way to call Gemini (`env.AI.run`, as in the-lads: through AI Gateway, billed by Cloudflare, no API key).
 - `frontend/app.ts` → `public/app.js` (built by `build.mjs`, **gitignored**; never edit it).
 - `public/` — app shell (`index.html`, `app.css`). `public/fonts/` is copied from npm at build (gitignored).
 - `migrations/` — D1 migrations, `NNN_description.sql`. Never edit one that has run in production.
@@ -40,7 +40,7 @@ and open PRs against `preview`.
   user approves. Raw import text is kept; every change is a new version.
 - **Photos are private.** The R2 bucket has no public access. Every photo response goes through the
   Worker after a session or share-link check, with `Cache-Control: private`. Never add a public R2 URL.
-- **AI:** only through `generateJson()` (AI Gateway, JSON answers). Never log prompts or recipe text.
+- **AI:** only through `generateJson()` (AI binding, JSON answers, a `tag` per caller). Never log prompts or recipe text.
 - **Design tokens:** colours, radii, font sizes only via the variables in `:root` of `public/app.css`.
   Exceptions: `theme-color` in `index.html` (a meta tag cannot read CSS variables; keep it equal to
   `--color-bg`) and the brand name in `<title>`, which stays as the fallback if texts fail to load.

@@ -12,7 +12,8 @@ npm run db:migrate   # migrationer på den lokale D1
 npm run typecheck && npm run lint && npm test
 ```
 
-Lokalt findes AI ikke (ingen AI-binding); `/api/health` viser `"ai": false`, og resten virker.
+Lokalt er der ingen AI-binding (den kører altid remote og kræver `wrangler login`); `/api/health`
+viser `"ai": false`, og resten virker.
 
 ## Miljøer
 
@@ -24,7 +25,7 @@ Lokalt findes AI ikke (ingen AI-binding); `/api/health` viser `"ai": false`, og 
 | D1 | `retgod-db-preview` | `retgod-db` |
 | KV (sessioner) | `retgod-sessions-preview` | `retgod-sessions` |
 | R2 (fotos, privat) | `retgod-photos-preview` | `retgod-photos` |
-| AI Gateway | `retgod-preview` | `retgod` |
+| AI | AI-binding | AI-binding |
 | Deploy | `npm run deploy:preview` | `npm run deploy` |
 
 Deploy-scripts bygger, kører nye D1-migrationer og deployer. Fejler en migration, deployes intet.
@@ -52,21 +53,15 @@ Gøres én gang, med en konto der må redigere Workers, D1, KV, R2 og DNS.
 3. **Fotos skal forblive private.** Slå hverken *Public access*, `r2.dev`-domænet eller et eget
    domæne til på de to buckets. Kun Worker'en læser dem gennem sin binding.
 
-4. **AI Gateway:** Dashboard → AI → AI Gateway → opret `retgod` og `retgod-preview`.
-   Slå gerne logning, rate limiting og en udgiftsgrænse til dér.
+4. **AI:** Gemini kaldes gennem Cloudflares AI-binding (`"ai"` i `wrangler.jsonc`, via AI Gateway),
+   som i the-lads. Afregning sker hos Cloudflare, så der skal ingen `GEMINI_API_KEY` sættes.
+   Kaldene kan ses i Dashboard → AI → AI Gateway, mærket med tags som `recipe-import`.
 
-5. **Hemmeligheder** (Google AI Studio-nøgle til Gemini):
-
-   ```bash
-   npx wrangler secret put GEMINI_API_KEY --env preview
-   npx wrangler secret put GEMINI_API_KEY --env prod
-   ```
-
-6. **Grene:** opret `preview` fra `main`. Arbejde går som i Frosti: feature-gren → PR til
+5. **Grene:** `main` (produktion) og `preview` findes. Arbejde går som i Frosti: feature-gren → PR til
    `preview` → test på preview.retgod.dk → `preview` ind i `main`.
 
-7. **Workers Builds** (Dashboard → Workers → *Import a repository* → `jmhoff/retgod`), én pr. miljø:
+6. **Workers Builds** (Dashboard → Workers → *Import a repository* → `jmhoff/retgod`), én pr. miljø:
    - `retgod-preview`: gren `preview`, build-kommando `npm ci`, deploy-kommando `npm run deploy:preview`
    - `retgod`: gren `main`, build-kommando `npm ci`, deploy-kommando `npm run deploy`
 
-8. **Tjek:** `https://preview.retgod.dk/api/health` skal svare `"ok": true` med alle checks `true`.
+7. **Tjek:** `https://preview.retgod.dk/api/health` skal svare `"ok": true` med alle checks `true`.

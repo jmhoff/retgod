@@ -1,77 +1,59 @@
 import { describe, expect, it } from 'vitest';
-import { generateJson, GeminiError } from '../src/services/gemini.ts';
-import { fakeAi, fakeEnv } from './helpers.ts';
+import { GEMINI_MODEL, generateJson, GeminiError, parseJsonObject } from '../src/services/gemini.ts';
+import { fakeAi, fakeEnv, type AiCall } from './helpers.ts';
 
-const answer = (text: string) =>
-  new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text }] }, finishReason: 'STOP' }] }));
+const answer = (text: string, finishReason = 'STOP') => ({
+  candidates: [{ content: { parts: [{ text: 'tænker…', thought: true }, { text }] }, finishReason }],
+});
 
 describe('generateJson', () => {
-  it('calls Gemini through the gateway and parses the JSON answer', async () => {
-    const env = fakeEnv({ AI: fakeAi(), GEMINI_API_KEY: 'test-key' });
-    let seen: { url: string; init: RequestInit } | undefined;
-    const fetchImpl = (async (url: string, init: RequestInit) => {
-      seen = { url, init };
-      return answer('{"title":"Brownies"}');
-    }) as unknown as typeof fetch;
+  it('calls Gemini through the AI binding and parses the JSON answer', async () => {
+    const calls: AiCall[] = [];
+    const env = fakeEnv({ AI: fakeAi(answer('{"title":"Brownies"}'), calls) });
 
-    const result = await generateJson<{ title: string }>(env, { model: 'gemini-2.5-flash', system: 'rules', prompt: 'tekst' }, fetchImpl);
+    const result = await generateJson<{ title: string }>(env, { system: 'regler', prompt: 'tekst', tag: 'recipe-import', thinkingLevel: 'low' });
 
     expect(result).toEqual({ title: 'Brownies' });
-    expect(seen?.url).toBe(
-      'https://gateway.ai.cloudflare.com/v1/acct/retgod-preview/google-ai-studio/v1beta/models/gemini-2.5-flash:generateContent',
-    );
-    expect((seen?.init.headers as Record<string, string>)['x-goog-api-key']).toBe('test-key');
-    const body = JSON.parse(seen?.init.body as string);
-    expect(body.systemInstruction.parts[0].text).toBe('rules');
-    expect(body.generationConfig.responseMimeType).toBe('application/json');
-  });
-
-  it('refuses when AI is not configured, without calling out', async () => {
-    const fetchImpl = (async () => {
-      throw new Error('must not be called');
-    }) as unknown as typeof fetch;
-    await expect(generateJson(fakeEnv(), { model: 'gemini-2.5-flash', prompt: 'x' }, fetchImpl)).rejects.toMatchObject({
-      reason: 'not_configured',
+    expect(calls).toHaveLength(1);
+    const call = calls[0]!;
+    expect(call.model).toBe(GEMINI_MODEL);
+    expect(call.options).toEqual({ tags: ['recipe-import'] });
+    expect(call.input).toMatchObject({
+      systemInstruction: { parts: [{ text: 'regler' }] },
+      contents: [{ role: 'user', parts: [{ text: 'tekst' }] }],
+      generationConfig: { responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: 'low' } },
     });
   });
 
-  it('reports HTTP errors, blocked prompts and invalid JSON', async () => {
-    const env = fakeEnv({ AI: fakeAi(), GEMINI_API_KEY: 'k' });
-    const req = { model: 'gemini-2.5-flash' as const, prompt: 'x' };
-    const respond = (res: Response) => (async () => res) as unknown as typeof fetch;
+  it('refuses when the AI binding is missing', async () => {
+    await expect(generateJson(fakeEnv(), { prompt: 'x', tag: 't' })).rejects.toMatchObject({ reason: 'not_configured' });
+  });
 
-    await expect(generateJson(env, req, respond(new Response('quota', { status: 429 })))).rejects.toMatchObject({ reason: 'http', status: 429 });
-    await expect(
-      generateJson(env, req, respond(new Response(JSON.stringify({ promptFeedback: { blockReason: 'SAFETY' } })))),
-    ).rejects.toMatchObject({ reason: 'blocked' });
-    await expect(generateJson(env, req, respond(answer('not json')))).rejects.toBeInstanceOf(GeminiError);
+  it('never puts the provider error message in its own error', async () => {
+    const env = fakeEnv({ AI: fakeAi(async () => { throw new Error('400: bad request: opskrift med hemmelig ingrediens'); }) });
+    const error = (await generateJson(env, { prompt: 'opskrift med hemmelig ingrediens', tag: 't' }).catch((e: unknown) => e)) as GeminiError;
+    expect(error).toBeInstanceOf(GeminiError);
+    expect(error.reason).toBe('failed');
+    expect(error.message).not.toContain('hemmelig');
+  });
+
+  it('times out', async () => {
+    const env = fakeEnv({ AI: fakeAi(() => new Promise(() => {})) });
+    await expect(generateJson(env, { prompt: 'x', tag: 't', timeoutMs: 10 })).rejects.toMatchObject({ reason: 'timeout' });
+  });
+
+  it('tells refusals, empty answers and invalid JSON apart', async () => {
+    const run = (res: unknown) => generateJson(fakeEnv({ AI: fakeAi(res) }), { prompt: 'x', tag: 't' });
+    await expect(run({ promptFeedback: { blockReason: 'SAFETY' } })).rejects.toMatchObject({ reason: 'blocked' });
+    await expect(run(answer('', 'SAFETY'))).rejects.toMatchObject({ reason: 'blocked' });
+    await expect(run(answer('', 'MAX_TOKENS'))).rejects.toMatchObject({ reason: 'empty' });
+    await expect(run(null)).rejects.toMatchObject({ reason: 'empty' });
+    await expect(run(answer('{"title": "afbrudt'))).rejects.toMatchObject({ reason: 'invalid_json' });
   });
 });
 
-describe('generateJson failure mapping', () => {
-  const env = fakeEnv({ AI: fakeAi(), GEMINI_API_KEY: 'k' });
-  const req = { model: 'gemini-2.5-flash' as const, prompt: 'opskrift med hemmelig ingrediens' };
-  const respond = (res: Response) => (async () => res) as unknown as typeof fetch;
-
-  it('never puts the response body in the error message', async () => {
-    const echo = JSON.stringify({ error: { status: 'INVALID_ARGUMENT', message: 'bad: opskrift med hemmelig ingrediens' } });
-    const error = (await generateJson(env, req, respond(new Response(echo, { status: 400 }))).catch((e: unknown) => e)) as GeminiError;
-    expect(error).toBeInstanceOf(GeminiError);
-    expect(error.message).toBe('Gemini answered 400 (INVALID_ARGUMENT)');
-  });
-
-  it('maps a non-JSON 200, network failures and timeouts to GeminiError', async () => {
-    await expect(generateJson(env, req, respond(new Response('<html>oops</html>')))).rejects.toMatchObject({ reason: 'invalid_json' });
-    const network = (async () => { throw new TypeError('fetch failed'); }) as unknown as typeof fetch;
-    await expect(generateJson(env, req, network)).rejects.toMatchObject({ reason: 'network' });
-    const timeout = (async () => { throw new DOMException('timed out', 'TimeoutError'); }) as unknown as typeof fetch;
-    await expect(generateJson(env, req, timeout)).rejects.toMatchObject({ reason: 'timeout' });
-  });
-
-  it('tells a refusal apart from running out of tokens', async () => {
-    const finished = (finishReason: string) =>
-      respond(new Response(JSON.stringify({ candidates: [{ content: { parts: [] }, finishReason }] })));
-    await expect(generateJson(env, req, finished('SAFETY'))).rejects.toMatchObject({ reason: 'blocked' });
-    await expect(generateJson(env, req, finished('MAX_TOKENS'))).rejects.toMatchObject({ reason: 'empty' });
+describe('parseJsonObject', () => {
+  it('tolerates code fences and text around the object', () => {
+    expect(parseJsonObject('Her:\n```json\n{"a": 1}\n```')).toEqual({ a: 1 });
   });
 });
