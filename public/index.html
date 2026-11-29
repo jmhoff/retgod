@@ -13,15 +13,167 @@
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <header class="app-header">
-    <h1 class="app-title" data-i18n="app.name"></h1>
-  </header>
-  <main class="app-main" aria-busy="true">
-    <p class="app-tagline" data-i18n="app.tagline"></p>
-    <p class="app-placeholder" data-i18n="app.comingSoon"></p>
-  </main>
+  <!-- Loading -->
+  <section id="screen-loading" class="screen screen-center" aria-busy="true">
+    <p class="muted" data-i18n="app.loading"></p>
+  </section>
+
+  <!-- Login: email → code -->
+  <section id="screen-login" class="screen screen-narrow" hidden>
+    <h1 class="brand" data-i18n="app.name"></h1>
+    <p class="muted" data-i18n="app.tagline"></p>
+
+    <p id="login-invite" class="notice" hidden></p>
+
+    <form id="form-email" class="stack" novalidate>
+      <label class="field">
+        <span class="field-label" data-i18n="auth.emailLabel"></span>
+        <input id="input-email" type="email" name="email" autocomplete="email" inputmode="email" required>
+      </label>
+      <button class="btn btn-primary" type="submit" data-i18n="auth.sendCode"></button>
+      <p class="hint" data-i18n="auth.inviteOnlyHint"></p>
+    </form>
+
+    <form id="form-code" class="stack" novalidate hidden>
+      <p id="code-sent"></p>
+      <label class="field">
+        <span class="field-label" data-i18n="auth.codeLabel"></span>
+        <input id="input-code" class="input-code" type="text" name="code" autocomplete="one-time-code"
+               inputmode="numeric" pattern="[0-9]*" maxlength="6" required>
+      </label>
+      <button class="btn btn-primary" type="submit" data-i18n="auth.logIn"></button>
+      <div class="row">
+        <button id="btn-resend" class="btn btn-link" type="button" data-i18n="auth.resend"></button>
+        <button id="btn-other-email" class="btn btn-link" type="button" data-i18n="auth.otherEmail"></button>
+      </div>
+    </form>
+
+    <p id="login-error" class="form-error" role="alert"></p>
+  </section>
+
+  <!-- First login: what should the others call you? -->
+  <section id="screen-name" class="screen screen-narrow" hidden>
+    <h1 class="title" data-i18n="account.namePrompt"></h1>
+    <p class="muted" data-i18n="account.nameWhy"></p>
+    <form id="form-name" class="stack" novalidate>
+      <label class="field">
+        <span class="field-label" data-i18n="account.nameLabel"></span>
+        <input id="input-name" type="text" name="name" autocomplete="given-name" maxlength="60" required>
+      </label>
+      <button class="btn btn-primary" type="submit" data-i18n="common.continue"></button>
+    </form>
+    <p id="name-error" class="form-error" role="alert"></p>
+  </section>
+
+  <!-- The app -->
+  <section id="screen-app" class="screen" hidden>
+    <header class="app-bar">
+      <button id="btn-collections" class="collection-switch" type="button" aria-haspopup="dialog">
+        <span id="current-collection-name" class="collection-switch-name"></span>
+        <span class="icon" data-icon="chevron"></span>
+      </button>
+      <button id="btn-account" class="icon-btn" type="button" aria-haspopup="dialog" data-i18n-aria-label="account.open">
+        <span class="icon" data-icon="person"></span>
+      </button>
+    </header>
+    <main class="app-main">
+      <div class="empty">
+        <h2 class="title" data-i18n="app.emptyTitle"></h2>
+        <p class="muted" data-i18n="app.comingSoon"></p>
+        <button id="btn-invite-empty" class="btn btn-secondary" type="button" data-i18n="collections.inviteSomeone"></button>
+      </div>
+    </main>
+  </section>
+
   <footer class="app-footer">
     <p id="preview-build-info" hidden></p>
   </footer>
+
+  <!-- Collections: switch or create -->
+  <dialog id="dlg-collections" class="sheet" aria-labelledby="dlg-collections-title">
+    <div class="sheet-head">
+      <h2 id="dlg-collections-title" data-i18n="collections.yourCollections"></h2>
+      <button class="icon-btn" type="button" data-close data-i18n-aria-label="common.close"><span class="icon" data-icon="close"></span></button>
+    </div>
+    <ul id="collection-list" class="list"></ul>
+    <div class="stack">
+      <button id="btn-collection-settings" class="btn btn-secondary" type="button" data-i18n="collections.aboutCurrent"></button>
+      <form id="form-new-collection" class="stack" novalidate>
+        <label class="field">
+          <span class="field-label" data-i18n="collections.newLabel"></span>
+          <input id="input-new-collection" type="text" maxlength="60" required data-i18n-placeholder="collections.newPlaceholder">
+        </label>
+        <button class="btn btn-secondary" type="submit" data-i18n="collections.create"></button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- One collection: members, invitations, owner settings -->
+  <dialog id="dlg-collection" class="sheet" aria-labelledby="dlg-collection-title">
+    <div class="sheet-head">
+      <h2 id="dlg-collection-title"></h2>
+      <button class="icon-btn" type="button" data-close data-i18n-aria-label="common.close"><span class="icon" data-icon="close"></span></button>
+    </div>
+
+    <h3 class="section-title" data-i18n="collections.members"></h3>
+    <ul id="member-list" class="list"></ul>
+
+    <h3 class="section-title" data-i18n="collections.invite"></h3>
+    <p class="hint" data-i18n="collections.inviteHint"></p>
+    <button id="btn-create-invite" class="btn btn-primary" type="button" data-i18n="collections.createInvite"></button>
+    <div id="invite-result" class="stack" hidden>
+      <label class="field">
+        <span class="field-label" data-i18n="collections.inviteLink"></span>
+        <input id="invite-url" type="text" readonly>
+      </label>
+      <div class="row">
+        <button id="btn-share-invite" class="btn btn-primary" type="button" data-i18n="collections.share"></button>
+        <button id="btn-copy-invite" class="btn btn-secondary" type="button" data-i18n="collections.copy"></button>
+      </div>
+      <p id="invite-expiry" class="hint"></p>
+    </div>
+
+    <div id="owner-settings" class="stack" hidden>
+      <h3 class="section-title" data-i18n="collections.ownerSettings"></h3>
+      <form id="form-rename-collection" class="stack" novalidate>
+        <label class="field">
+          <span class="field-label" data-i18n="collections.nameLabel"></span>
+          <input id="input-collection-name" type="text" maxlength="60" required>
+        </label>
+        <button class="btn btn-secondary" type="submit" data-i18n="common.save"></button>
+      </form>
+      <p id="active-invites" class="hint"></p>
+      <button id="btn-revoke-invites" class="btn btn-danger" type="button" data-i18n="collections.revokeInvites"></button>
+    </div>
+  </dialog>
+
+  <!-- Account -->
+  <dialog id="dlg-account" class="sheet" aria-labelledby="dlg-account-title">
+    <div class="sheet-head">
+      <h2 id="dlg-account-title" data-i18n="account.title"></h2>
+      <button class="icon-btn" type="button" data-close data-i18n-aria-label="common.close"><span class="icon" data-icon="close"></span></button>
+    </div>
+    <p id="account-email" class="muted"></p>
+    <form id="form-account-name" class="stack" novalidate>
+      <label class="field">
+        <span class="field-label" data-i18n="account.nameLabel"></span>
+        <input id="input-account-name" type="text" autocomplete="given-name" maxlength="60" required>
+      </label>
+      <button class="btn btn-secondary" type="submit" data-i18n="common.save"></button>
+    </form>
+    <button id="btn-logout" class="btn btn-danger" type="button" data-i18n="account.logout"></button>
+  </dialog>
+
+  <!-- Confirmation (never confirm()) -->
+  <dialog id="dlg-confirm" class="sheet" aria-labelledby="dlg-confirm-title">
+    <h2 id="dlg-confirm-title"></h2>
+    <p id="dlg-confirm-message"></p>
+    <div class="row">
+      <button class="btn btn-secondary" type="button" data-close data-i18n="common.cancel"></button>
+      <button id="dlg-confirm-ok" class="btn btn-danger" type="button"></button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" popover="manual"></div>
 </body>
 </html>

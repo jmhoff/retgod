@@ -1,0 +1,18 @@
+{
+  "close": {
+    "text": "Luk",
+    "context": "ARIA label of close buttons on sheets"
+  },
+  "cancel": {
+    "text": "Annullér",
+    "context": "Cancel button"
+  },
+  "save": {
+    "text": "Gem",
+    "context": "Save button"
+  },
+  "continue": {
+    "text": "Fortsæt",
+    "context": "Continue button"
+  }
+}

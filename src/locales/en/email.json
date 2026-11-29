@@ -1,0 +1,10 @@
+{
+  "senderName": { "text": "Ret godt", "context": "Sender name on login emails" },
+  "login": {
+    "subject": { "text": "{code} is your Ret godt code", "context": "Subject of the login email; the code first so it shows in notifications", "variables": { "code": "6-digit code" } },
+    "heading": { "text": "Your code", "context": "Heading in the login email" },
+    "intro": { "text": "Enter the code in Ret godt to log in.", "context": "Line above the code in the login email" },
+    "expiry": { "text": "The code works for {minutes} minutes.", "context": "Small print under the code", "variables": { "minutes": "Minutes the code is valid" } },
+    "ignore": { "text": "If you didn't ask for it, just delete this email.", "context": "Small print: what to do if you did not ask for the code" }
+  }
+}

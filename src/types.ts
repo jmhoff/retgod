@@ -7,5 +7,23 @@ export interface Env {
   SESSIONS: KVNamespace;
   /** AI binding: Gemini through AI Gateway, billed by Cloudflare. Not bound in local dev. */
   AI?: Ai;
+  /** Cloudflare Email Service (send_email binding). Not bound in local dev: codes are logged instead. */
+  EMAIL?: SendEmail;
+  /** Sender address for login codes, e.g. login@retgod.dk (the domain must be onboarded for sending). */
+  EMAIL_FROM?: string;
+  /**
+   * Secret. The one address that may log in without an invitation; it gets the first
+   * collection on its first login. Everyone else needs an invitation link.
+   */
+  OWNER_EMAIL?: string;
   APP_ENV: 'local' | 'preview' | 'prod';
 }
+
+export interface User {
+  id: string;
+  email: string;
+  name: string | null;
+  last_collection_id: string | null;
+}
+
+export type Role = 'owner' | 'member';

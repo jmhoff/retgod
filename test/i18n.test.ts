@@ -17,8 +17,8 @@ describe('localeFromHeader', () => {
 
 describe('t', () => {
   it('translates and falls back to the key', () => {
-    expect(t('da', 'api.notFound')).toBe('Siden findes ikke.');
-    expect(t('en', 'api.notFound')).toBe('Not found.');
+    expect(t('da', 'api.errors.NOT_FOUND')).toBe('Siden findes ikke.');
+    expect(t('en', 'api.errors.NOT_FOUND')).toBe('Not found.');
     expect(t('da', 'api.doesNotExist')).toBe('api.doesNotExist');
   });
 });

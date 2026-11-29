@@ -1,0 +1,30 @@
+{
+  "open": {
+    "text": "Your account",
+    "context": "ARIA label of the account button in the header"
+  },
+  "title": {
+    "text": "Your account",
+    "context": "Heading of the account sheet"
+  },
+  "namePrompt": {
+    "text": "What should the others call you?",
+    "context": "Heading of the name step after the first login"
+  },
+  "nameWhy": {
+    "text": "So they can see who added or changed a recipe.",
+    "context": "Explanation under the name step heading"
+  },
+  "nameLabel": {
+    "text": "Name",
+    "context": "Label of the name field"
+  },
+  "nameSaved": {
+    "text": "Name saved",
+    "context": "Toast after saving the name"
+  },
+  "logout": {
+    "text": "Log out",
+    "context": "Button in the account sheet"
+  }
+}

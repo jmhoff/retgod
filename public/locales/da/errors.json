@@ -1,0 +1,74 @@
+{
+  "INVALID_REQUEST": {
+    "text": "Forespørgslen kunne ikke forstås.",
+    "context": "Error shown to the user for API error INVALID_REQUEST"
+  },
+  "NOT_FOUND": {
+    "text": "Siden findes ikke.",
+    "context": "Error shown to the user for API error NOT_FOUND"
+  },
+  "METHOD_NOT_ALLOWED": {
+    "text": "Det kan man ikke her.",
+    "context": "Error shown to the user for API error METHOD_NOT_ALLOWED"
+  },
+  "FORBIDDEN_ORIGIN": {
+    "text": "Forespørgslen kom fra et andet website.",
+    "context": "Error shown to the user for API error FORBIDDEN_ORIGIN"
+  },
+  "UNAUTHORIZED": {
+    "text": "Du er ikke logget ind.",
+    "context": "Error shown to the user for API error UNAUTHORIZED"
+  },
+  "FORBIDDEN": {
+    "text": "Det har du ikke adgang til.",
+    "context": "Error shown to the user for API error FORBIDDEN"
+  },
+  "INVALID_EMAIL": {
+    "text": "Det ligner ikke en mailadresse.",
+    "context": "Error shown to the user for API error INVALID_EMAIL"
+  },
+  "NOT_INVITED": {
+    "text": "Ret godt er kun for inviterede. Bed om et invitationslink.",
+    "context": "Error shown to the user for API error NOT_INVITED"
+  },
+  "INVALID_LOGIN_CODE": {
+    "text": "Koden passer ikke.",
+    "context": "Error shown to the user for API error INVALID_LOGIN_CODE"
+  },
+  "LOGIN_CODE_EXPIRED": {
+    "text": "Koden er udløbet. Bed om en ny.",
+    "context": "Error shown to the user for API error LOGIN_CODE_EXPIRED"
+  },
+  "EMAIL_UNAVAILABLE": {
+    "text": "Vi kan ikke sende mails lige nu. Prøv igen om lidt.",
+    "context": "Error shown to the user for API error EMAIL_UNAVAILABLE"
+  },
+  "TOO_MANY_REQUESTS": {
+    "text": "For mange forsøg. Vent lidt, og prøv igen.",
+    "context": "Error shown to the user for API error TOO_MANY_REQUESTS"
+  },
+  "INVALID_NAME": {
+    "text": "Skriv et navn på højst 60 tegn.",
+    "context": "Error shown to the user for API error INVALID_NAME"
+  },
+  "INVITE_INVALID": {
+    "text": "Invitationen er udløbet eller trukket tilbage.",
+    "context": "Error shown to the user for API error INVITE_INVALID"
+  },
+  "TOO_MANY_COLLECTIONS": {
+    "text": "Du er med i for mange samlinger.",
+    "context": "Error shown to the user for API error TOO_MANY_COLLECTIONS"
+  },
+  "TOO_MANY_INVITES": {
+    "text": "Der er for mange aktive invitationer. Træk nogle tilbage først.",
+    "context": "Error shown to the user for API error TOO_MANY_INVITES"
+  },
+  "INTERNAL": {
+    "text": "Noget gik galt. Prøv igen om lidt.",
+    "context": "Error shown to the user for API error INTERNAL"
+  },
+  "NETWORK": {
+    "text": "Ingen forbindelse. Tjek nettet, og prøv igen.",
+    "context": "Error shown when the request could not reach the server"
+  }
+}

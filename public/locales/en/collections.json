@@ -1,0 +1,155 @@
+{
+  "yourCollections": {
+    "text": "Your collections",
+    "context": "Heading of the collection switcher sheet"
+  },
+  "current": {
+    "text": "Selected",
+    "context": "Badge on the collection that is currently open"
+  },
+  "memberCount": {
+    "text": "{count} in it",
+    "context": "Number of members shown under a collection name in the switcher",
+    "variables": {
+      "count": "Number of members"
+    }
+  },
+  "roleOwner": {
+    "text": "Owner",
+    "context": "Role badge: owner of the collection"
+  },
+  "roleMember": {
+    "text": "Member",
+    "context": "Role badge: member of the collection"
+  },
+  "aboutCurrent": {
+    "text": "Members and invitations",
+    "context": "Button in the switcher: open the current collection's sheet"
+  },
+  "newLabel": {
+    "text": "New collection",
+    "context": "Label of the field for creating a collection"
+  },
+  "newPlaceholder": {
+    "text": "E.g. The in-laws or Supper club",
+    "context": "Placeholder of the new-collection field"
+  },
+  "create": {
+    "text": "Create collection",
+    "context": "Button: create a new collection"
+  },
+  "created": {
+    "text": "“{name}” has been created",
+    "context": "Toast after creating a collection",
+    "variables": {
+      "name": "Collection name"
+    }
+  },
+  "switched": {
+    "text": "You're now in “{name}”",
+    "context": "Toast after switching collection",
+    "variables": {
+      "name": "Collection name"
+    }
+  },
+  "joined": {
+    "text": "You've joined “{name}”",
+    "context": "Toast after accepting an invitation",
+    "variables": {
+      "name": "Collection name"
+    }
+  },
+  "members": {
+    "text": "Members",
+    "context": "Section heading in the collection sheet"
+  },
+  "you": {
+    "text": "you",
+    "context": "Marker after the current user's own name in the member list"
+  },
+  "invite": {
+    "text": "Invite",
+    "context": "Section heading in the collection sheet"
+  },
+  "inviteSomeone": {
+    "text": "Invite the family",
+    "context": "Button on the empty recipe list: open the invitation sheet"
+  },
+  "inviteHint": {
+    "text": "The link gives access to every recipe in the collection. Only send it to people who should be in.",
+    "context": "Explanation above the create-invitation button"
+  },
+  "createInvite": {
+    "text": "Create an invitation link",
+    "context": "Button: create a new invitation link"
+  },
+  "inviteLink": {
+    "text": "Invitation link",
+    "context": "Label of the read-only field with the link"
+  },
+  "share": {
+    "text": "Share",
+    "context": "Button: open the phone's share sheet with the link"
+  },
+  "copy": {
+    "text": "Copy",
+    "context": "Button: copy the link"
+  },
+  "copied": {
+    "text": "Link copied",
+    "context": "Toast after copying the link"
+  },
+  "shareText": {
+    "text": "Join “{collection}” on Ret godt, where we keep the family's recipes.",
+    "context": "Text sent along with the invitation link in the share sheet",
+    "variables": {
+      "collection": "Collection name"
+    }
+  },
+  "inviteExpiry": {
+    "text": "The link works until {date}.",
+    "context": "Under the invitation link",
+    "variables": {
+      "date": "Expiry date"
+    }
+  },
+  "ownerSettings": {
+    "text": "Settings",
+    "context": "Section heading, shown to owners only"
+  },
+  "nameLabel": {
+    "text": "Collection name",
+    "context": "Label of the rename field"
+  },
+  "renamed": {
+    "text": "Name changed",
+    "context": "Toast after renaming a collection"
+  },
+  "activeInvites": {
+    "text": "Active invitation links: {count}",
+    "context": "Count of links that still work",
+    "variables": {
+      "count": "Number"
+    }
+  },
+  "revokeInvites": {
+    "text": "Withdraw all invitations",
+    "context": "Button: make every invitation link stop working"
+  },
+  "revokeConfirmTitle": {
+    "text": "Withdraw the invitations?",
+    "context": "Heading of the confirmation"
+  },
+  "revokeConfirmMessage": {
+    "text": "Every link sent out stops working. People already in stay in.",
+    "context": "Text of the confirmation"
+  },
+  "revokeConfirmOk": {
+    "text": "Withdraw",
+    "context": "Confirm button"
+  },
+  "revoked": {
+    "text": "Invitations withdrawn",
+    "context": "Toast after withdrawing"
+  }
+}

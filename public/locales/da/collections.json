@@ -1,0 +1,155 @@
+{
+  "yourCollections": {
+    "text": "Dine samlinger",
+    "context": "Heading of the collection switcher sheet"
+  },
+  "current": {
+    "text": "Valgt",
+    "context": "Badge on the collection that is currently open"
+  },
+  "memberCount": {
+    "text": "{count} med",
+    "context": "Number of members shown under a collection name in the switcher",
+    "variables": {
+      "count": "Number of members"
+    }
+  },
+  "roleOwner": {
+    "text": "Ejer",
+    "context": "Role badge: owner of the collection"
+  },
+  "roleMember": {
+    "text": "Medlem",
+    "context": "Role badge: member of the collection"
+  },
+  "aboutCurrent": {
+    "text": "Medlemmer og invitationer",
+    "context": "Button in the switcher: open the current collection's sheet"
+  },
+  "newLabel": {
+    "text": "Ny samling",
+    "context": "Label of the field for creating a collection"
+  },
+  "newPlaceholder": {
+    "text": "Fx Svigerfamilien eller Madklubben",
+    "context": "Placeholder of the new-collection field"
+  },
+  "create": {
+    "text": "Opret samling",
+    "context": "Button: create a new collection"
+  },
+  "created": {
+    "text": "»{name}« er oprettet",
+    "context": "Toast after creating a collection",
+    "variables": {
+      "name": "Collection name"
+    }
+  },
+  "switched": {
+    "text": "Du er nu i »{name}«",
+    "context": "Toast after switching collection",
+    "variables": {
+      "name": "Collection name"
+    }
+  },
+  "joined": {
+    "text": "Du er nu med i »{name}«",
+    "context": "Toast after accepting an invitation",
+    "variables": {
+      "name": "Collection name"
+    }
+  },
+  "members": {
+    "text": "Medlemmer",
+    "context": "Section heading in the collection sheet"
+  },
+  "you": {
+    "text": "dig",
+    "context": "Marker after the current user's own name in the member list"
+  },
+  "invite": {
+    "text": "Invitér",
+    "context": "Section heading in the collection sheet"
+  },
+  "inviteSomeone": {
+    "text": "Invitér familien",
+    "context": "Button on the empty recipe list: open the invitation sheet"
+  },
+  "inviteHint": {
+    "text": "Linket giver adgang til alle opskrifter i samlingen. Send det kun til dem, der skal være med.",
+    "context": "Explanation above the create-invitation button"
+  },
+  "createInvite": {
+    "text": "Lav et invitationslink",
+    "context": "Button: create a new invitation link"
+  },
+  "inviteLink": {
+    "text": "Invitationslink",
+    "context": "Label of the read-only field with the link"
+  },
+  "share": {
+    "text": "Del",
+    "context": "Button: open the phone's share sheet with the link"
+  },
+  "copy": {
+    "text": "Kopiér",
+    "context": "Button: copy the link"
+  },
+  "copied": {
+    "text": "Linket er kopieret",
+    "context": "Toast after copying the link"
+  },
+  "shareText": {
+    "text": "Kom med i »{collection}« på Ret godt, hvor vi samler familiens opskrifter.",
+    "context": "Text sent along with the invitation link in the share sheet",
+    "variables": {
+      "collection": "Collection name"
+    }
+  },
+  "inviteExpiry": {
+    "text": "Linket virker til og med {date}.",
+    "context": "Under the invitation link",
+    "variables": {
+      "date": "Expiry date"
+    }
+  },
+  "ownerSettings": {
+    "text": "Indstillinger",
+    "context": "Section heading, shown to owners only"
+  },
+  "nameLabel": {
+    "text": "Samlingens navn",
+    "context": "Label of the rename field"
+  },
+  "renamed": {
+    "text": "Navnet er ændret",
+    "context": "Toast after renaming a collection"
+  },
+  "activeInvites": {
+    "text": "Aktive invitationslinks: {count}",
+    "context": "Count of links that still work",
+    "variables": {
+      "count": "Number"
+    }
+  },
+  "revokeInvites": {
+    "text": "Træk alle invitationer tilbage",
+    "context": "Button: make every invitation link stop working"
+  },
+  "revokeConfirmTitle": {
+    "text": "Træk invitationerne tilbage?",
+    "context": "Heading of the confirmation"
+  },
+  "revokeConfirmMessage": {
+    "text": "Alle links, der er sendt ud, holder op med at virke. Dem, der allerede er med, bliver ved med at være det.",
+    "context": "Text of the confirmation"
+  },
+  "revokeConfirmOk": {
+    "text": "Træk tilbage",
+    "context": "Confirm button"
+  },
+  "revoked": {
+    "text": "Invitationerne er trukket tilbage",
+    "context": "Toast after withdrawing"
+  }
+}

@@ -12,6 +12,9 @@ npm run db:migrate   # migrationer på den lokale D1
 npm run typecheck && npm run lint && npm test
 ```
 
+Log ind lokalt med `ejer@retgod.test`: koden skrives i terminalen, hvor `npm run dev` kører
+(der sendes ingen mails lokalt).
+
 Lokalt er der ingen AI-binding (den kører altid remote og kræver `wrangler login`); `/api/health`
 viser `"ai": false`, og resten virker.
 
@@ -50,11 +53,23 @@ Gøres én gang, med en konto der må redigere Workers, D1, KV, R2 og DNS.
    som i the-lads. Afregning sker hos Cloudflare, så der skal ingen `GEMINI_API_KEY` sættes.
    Kaldene kan ses i Dashboard → AI → AI Gateway, mærket med tags som `recipe-import`.
 
-5. **Grene:** `main` (produktion) og `preview` findes. Arbejde går som i Frosti: feature-gren → PR til
+5. **Login-mails:** koderne sendes med Cloudflare Email Service. Onboard retgod.dk som
+   afsenderdomæne (Dashboard → Email → Email Sending); afsenderen er `login@retgod.dk`.
+   Indtil da svarer login `EMAIL_UNAVAILABLE`.
+
+6. **Ejeren:** den eneste, der kan logge ind uden invitation, og som får den første samling.
+   Sættes som secret, så mailadressen ikke ligger i repoet:
+
+   ```bash
+   npx wrangler secret put OWNER_EMAIL --env preview
+   npx wrangler secret put OWNER_EMAIL --env prod
+   ```
+
+7. **Grene:** `main` (produktion) og `preview` findes. Arbejde går som i Frosti: feature-gren → PR til
    `preview` → test på preview.retgod.dk → `preview` ind i `main`.
 
-6. **Workers Builds** (Dashboard → Workers → *Import a repository* → `jmhoff/retgod`), én pr. miljø:
+8. **Workers Builds** (Dashboard → Workers → *Import a repository* → `jmhoff/retgod`), én pr. miljø:
    - `retgod-preview`: gren `preview`, build-kommando `npm ci`, deploy-kommando `npm run deploy:preview`
    - `retgod`: gren `main`, build-kommando `npm ci`, deploy-kommando `npm run deploy`
 
-7. **Tjek:** `https://preview.retgod.dk/api/health` skal svare `"ok": true` med alle checks `true`.
+9. **Tjek:** `https://preview.retgod.dk/api/health` skal svare `"ok": true` med alle checks `true`.

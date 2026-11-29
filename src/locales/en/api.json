@@ -1,5 +1,72 @@
 {
-  "notFound": { "text": "Not found.", "context": "API error: unknown endpoint (404)" },
-  "methodNotAllowed": { "text": "That isn't possible here.", "context": "API error: HTTP method not allowed on this endpoint (405)" },
-  "internal": { "text": "Something went wrong. Please try again in a moment.", "context": "API error: unexpected server error (500)" }
+  "errors": {
+    "INVALID_REQUEST": {
+      "text": "The request could not be understood.",
+      "context": "API error INVALID_REQUEST (fallback text; the app shows its own errors.INVALID_REQUEST)"
+    },
+    "NOT_FOUND": {
+      "text": "Not found.",
+      "context": "API error NOT_FOUND (fallback text; the app shows its own errors.NOT_FOUND)"
+    },
+    "METHOD_NOT_ALLOWED": {
+      "text": "That isn't possible here.",
+      "context": "API error METHOD_NOT_ALLOWED (fallback text; the app shows its own errors.METHOD_NOT_ALLOWED)"
+    },
+    "FORBIDDEN_ORIGIN": {
+      "text": "The request came from another website.",
+      "context": "API error FORBIDDEN_ORIGIN (fallback text; the app shows its own errors.FORBIDDEN_ORIGIN)"
+    },
+    "UNAUTHORIZED": {
+      "text": "You're not logged in.",
+      "context": "API error UNAUTHORIZED (fallback text; the app shows its own errors.UNAUTHORIZED)"
+    },
+    "FORBIDDEN": {
+      "text": "You don't have access to that.",
+      "context": "API error FORBIDDEN (fallback text; the app shows its own errors.FORBIDDEN)"
+    },
+    "INVALID_EMAIL": {
+      "text": "That doesn't look like an email address.",
+      "context": "API error INVALID_EMAIL (fallback text; the app shows its own errors.INVALID_EMAIL)"
+    },
+    "NOT_INVITED": {
+      "text": "Ret godt is invite-only. Ask for an invitation link.",
+      "context": "API error NOT_INVITED (fallback text; the app shows its own errors.NOT_INVITED)"
+    },
+    "INVALID_LOGIN_CODE": {
+      "text": "That code isn't right.",
+      "context": "API error INVALID_LOGIN_CODE (fallback text; the app shows its own errors.INVALID_LOGIN_CODE)"
+    },
+    "LOGIN_CODE_EXPIRED": {
+      "text": "The code has expired. Ask for a new one.",
+      "context": "API error LOGIN_CODE_EXPIRED (fallback text; the app shows its own errors.LOGIN_CODE_EXPIRED)"
+    },
+    "EMAIL_UNAVAILABLE": {
+      "text": "We can't send emails right now. Try again in a moment.",
+      "context": "API error EMAIL_UNAVAILABLE (fallback text; the app shows its own errors.EMAIL_UNAVAILABLE)"
+    },
+    "TOO_MANY_REQUESTS": {
+      "text": "Too many attempts. Wait a little and try again.",
+      "context": "API error TOO_MANY_REQUESTS (fallback text; the app shows its own errors.TOO_MANY_REQUESTS)"
+    },
+    "INVALID_NAME": {
+      "text": "Enter a name of at most 60 characters.",
+      "context": "API error INVALID_NAME (fallback text; the app shows its own errors.INVALID_NAME)"
+    },
+    "INVITE_INVALID": {
+      "text": "The invitation has expired or been withdrawn.",
+      "context": "API error INVITE_INVALID (fallback text; the app shows its own errors.INVITE_INVALID)"
+    },
+    "TOO_MANY_COLLECTIONS": {
+      "text": "You're in too many collections.",
+      "context": "API error TOO_MANY_COLLECTIONS (fallback text; the app shows its own errors.TOO_MANY_COLLECTIONS)"
+    },
+    "TOO_MANY_INVITES": {
+      "text": "There are too many active invitations. Withdraw some first.",
+      "context": "API error TOO_MANY_INVITES (fallback text; the app shows its own errors.TOO_MANY_INVITES)"
+    },
+    "INTERNAL": {
+      "text": "Something went wrong. Please try again in a moment.",
+      "context": "API error INTERNAL (fallback text; the app shows its own errors.INTERNAL)"
+    }
+  }
 }

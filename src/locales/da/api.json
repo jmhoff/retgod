@@ -1,5 +1,72 @@
 {
-  "notFound": { "text": "Siden findes ikke.", "context": "API error: unknown endpoint (404)" },
-  "methodNotAllowed": { "text": "Det kan man ikke her.", "context": "API error: HTTP method not allowed on this endpoint (405)" },
-  "internal": { "text": "Noget gik galt. Prøv igen om lidt.", "context": "API error: unexpected server error (500)" }
+  "errors": {
+    "INVALID_REQUEST": {
+      "text": "Forespørgslen kunne ikke forstås.",
+      "context": "API error INVALID_REQUEST (fallback text; the app shows its own errors.INVALID_REQUEST)"
+    },
+    "NOT_FOUND": {
+      "text": "Siden findes ikke.",
+      "context": "API error NOT_FOUND (fallback text; the app shows its own errors.NOT_FOUND)"
+    },
+    "METHOD_NOT_ALLOWED": {
+      "text": "Det kan man ikke her.",
+      "context": "API error METHOD_NOT_ALLOWED (fallback text; the app shows its own errors.METHOD_NOT_ALLOWED)"
+    },
+    "FORBIDDEN_ORIGIN": {
+      "text": "Forespørgslen kom fra et andet website.",
+      "context": "API error FORBIDDEN_ORIGIN (fallback text; the app shows its own errors.FORBIDDEN_ORIGIN)"
+    },
+    "UNAUTHORIZED": {
+      "text": "Du er ikke logget ind.",
+      "context": "API error UNAUTHORIZED (fallback text; the app shows its own errors.UNAUTHORIZED)"
+    },
+    "FORBIDDEN": {
+      "text": "Det har du ikke adgang til.",
+      "context": "API error FORBIDDEN (fallback text; the app shows its own errors.FORBIDDEN)"
+    },
+    "INVALID_EMAIL": {
+      "text": "Det ligner ikke en mailadresse.",
+      "context": "API error INVALID_EMAIL (fallback text; the app shows its own errors.INVALID_EMAIL)"
+    },
+    "NOT_INVITED": {
+      "text": "Ret godt er kun for inviterede. Bed om et invitationslink.",
+      "context": "API error NOT_INVITED (fallback text; the app shows its own errors.NOT_INVITED)"
+    },
+    "INVALID_LOGIN_CODE": {
+      "text": "Koden passer ikke.",
+      "context": "API error INVALID_LOGIN_CODE (fallback text; the app shows its own errors.INVALID_LOGIN_CODE)"
+    },
+    "LOGIN_CODE_EXPIRED": {
+      "text": "Koden er udløbet. Bed om en ny.",
+      "context": "API error LOGIN_CODE_EXPIRED (fallback text; the app shows its own errors.LOGIN_CODE_EXPIRED)"
+    },
+    "EMAIL_UNAVAILABLE": {
+      "text": "Vi kan ikke sende mails lige nu. Prøv igen om lidt.",
+      "context": "API error EMAIL_UNAVAILABLE (fallback text; the app shows its own errors.EMAIL_UNAVAILABLE)"
+    },
+    "TOO_MANY_REQUESTS": {
+      "text": "For mange forsøg. Vent lidt, og prøv igen.",
+      "context": "API error TOO_MANY_REQUESTS (fallback text; the app shows its own errors.TOO_MANY_REQUESTS)"
+    },
+    "INVALID_NAME": {
+      "text": "Skriv et navn på højst 60 tegn.",
+      "context": "API error INVALID_NAME (fallback text; the app shows its own errors.INVALID_NAME)"
+    },
+    "INVITE_INVALID": {
+      "text": "Invitationen er udløbet eller trukket tilbage.",
+      "context": "API error INVITE_INVALID (fallback text; the app shows its own errors.INVITE_INVALID)"
+    },
+    "TOO_MANY_COLLECTIONS": {
+      "text": "Du er med i for mange samlinger.",
+      "context": "API error TOO_MANY_COLLECTIONS (fallback text; the app shows its own errors.TOO_MANY_COLLECTIONS)"
+    },
+    "TOO_MANY_INVITES": {
+      "text": "Der er for mange aktive invitationer. Træk nogle tilbage først.",
+      "context": "API error TOO_MANY_INVITES (fallback text; the app shows its own errors.TOO_MANY_INVITES)"
+    },
+    "INTERNAL": {
+      "text": "Noget gik galt. Prøv igen om lidt.",
+      "context": "API error INTERNAL (fallback text; the app shows its own errors.INTERNAL)"
+    }
+  }
 }

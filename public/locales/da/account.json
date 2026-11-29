@@ -1,0 +1,30 @@
+{
+  "open": {
+    "text": "Din konto",
+    "context": "ARIA label of the account button in the header"
+  },
+  "title": {
+    "text": "Din konto",
+    "context": "Heading of the account sheet"
+  },
+  "namePrompt": {
+    "text": "Hvad skal de andre kalde dig?",
+    "context": "Heading of the name step after the first login"
+  },
+  "nameWhy": {
+    "text": "Så kan de se, hvem der har lagt en opskrift ind eller rettet i den.",
+    "context": "Explanation under the name step heading"
+  },
+  "nameLabel": {
+    "text": "Navn",
+    "context": "Label of the name field"
+  },
+  "nameSaved": {
+    "text": "Navnet er gemt",
+    "context": "Toast after saving the name"
+  },
+  "logout": {
+    "text": "Log ud",
+    "context": "Button in the account sheet"
+  }
+}

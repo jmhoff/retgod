@@ -1,0 +1,10 @@
+{
+  "senderName": { "text": "Ret godt", "context": "Sender name on login emails" },
+  "login": {
+    "subject": { "text": "{code} er din kode til Ret godt", "context": "Subject of the login email; the code first so it shows in notifications", "variables": { "code": "6-digit code" } },
+    "heading": { "text": "Din kode", "context": "Heading in the login email" },
+    "intro": { "text": "Skriv koden i Ret godt for at logge ind.", "context": "Line above the code in the login email" },
+    "expiry": { "text": "Koden virker i {minutes} minutter.", "context": "Small print under the code", "variables": { "minutes": "Minutes the code is valid" } },
+    "ignore": { "text": "Har du ikke bedt om den, kan du bare slette mailen.", "context": "Small print: what to do if you did not ask for the code" }
+  }
+}

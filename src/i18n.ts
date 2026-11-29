@@ -43,7 +43,7 @@ function lookup(tree: Tree, key: string): string | undefined {
   return typeof node === 'string' ? node : undefined;
 }
 
-/** Translates `key` ("api.notFound"), falling back to English, then to the key itself. */
+/** Translates `key` ("api.errors.NOT_FOUND"), falling back to English, then to the key itself. */
 export function t(locale: Locale, key: string, vars: Record<string, string | number> = {}): string {
   const text = lookup(translations[locale], key) ?? lookup(translations.en, key);
   if (text === undefined) {

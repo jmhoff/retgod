@@ -18,6 +18,8 @@
   "kv_namespaces": [{ "binding": "SESSIONS", "id": "local" }],
   // No AI binding locally: it always runs remote and would need `wrangler login`
   // (add "ai": { "binding": "AI" } here to try AI from a developer machine).
+  // No EMAIL binding locally either: login codes are written to the console.
+  // `npm run dev` sets OWNER_EMAIL=ejer@retgod.test (a var here would warn for preview/prod).
   "vars": { "APP_ENV": "local" },
 
   // ─── Environments ───────────────────────────────────────────────────────────
@@ -37,7 +39,10 @@
       // Gemini via AI Gateway, billed by Cloudflare — no API key.
       "ai": { "binding": "AI" },
       "routes": [{ "pattern": "preview.retgod.dk", "custom_domain": true }],
-      "vars": { "APP_ENV": "preview" }
+      // Login codes (Cloudflare Email Service). retgod.dk must be onboarded as a sending
+      // domain: Dashboard → Email → Email Sending. OWNER_EMAIL is a secret (README.md).
+      "send_email": [{ "name": "EMAIL" }],
+      "vars": { "APP_ENV": "preview", "EMAIL_FROM": "login@retgod.dk" }
     },
     "prod": {
       "name": "retgod",
@@ -53,7 +58,10 @@
         { "pattern": "retgod.dk", "custom_domain": true },
         { "pattern": "www.retgod.dk", "custom_domain": true }
       ],
-      "vars": { "APP_ENV": "prod" }
+      // Login codes (Cloudflare Email Service). retgod.dk must be onboarded as a sending
+      // domain: Dashboard → Email → Email Sending. OWNER_EMAIL is a secret (README.md).
+      "send_email": [{ "name": "EMAIL" }],
+      "vars": { "APP_ENV": "prod", "EMAIL_FROM": "login@retgod.dk" }
     }
   }
 }

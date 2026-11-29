@@ -2,22 +2,89 @@
 // later, the share pages. It is the only way in to D1, KV and the private photo bucket.
 import type { Env } from './types.ts';
 import { localeFromHeader, t } from './i18n.ts';
+import { ApiError, type AuthedCtx, type Ctx } from './lib/http.ts';
 import { withSecurityHeaders } from './security.ts';
 import { handleHealth } from './routes/health.ts';
+import { logout, startLogin, verifyLogin } from './routes/auth.ts';
+import { getMe, updateMe } from './routes/me.ts';
+import { acceptInvite, deleteInvites, getMembers, lookupInvite, patchCollection, postCollection, postInvite } from './routes/collections.ts';
+import { authenticate } from './services/sessions.ts';
 
-function apiError(status: number, code: string, message: string, headers: Record<string, string> = {}): Response {
-  return Response.json({ error: { code, message } }, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
+type PublicHandler = (ctx: Ctx, ...params: string[]) => Promise<Response>;
+type AuthedHandler = (ctx: AuthedCtx, ...params: string[]) => Promise<Response>;
+interface Route {
+  method: string;
+  pattern: RegExp;
+  handler: PublicHandler | AuthedHandler;
+  auth: boolean;
 }
 
-async function handleApi(request: Request, env: Env, path: string): Promise<Response> {
+const ID = '([0-9a-f-]{36})';
+const routes: Route[] = [
+  { method: 'GET', pattern: /^\/api\/health$/, handler: (ctx: Ctx) => handleHealth(ctx.env), auth: false },
+  { method: 'POST', pattern: /^\/api\/auth\/start$/, handler: startLogin, auth: false },
+  { method: 'POST', pattern: /^\/api\/auth\/verify$/, handler: verifyLogin, auth: false },
+  { method: 'POST', pattern: /^\/api\/auth\/logout$/, handler: logout, auth: true },
+  { method: 'GET', pattern: /^\/api\/me$/, handler: getMe, auth: true },
+  { method: 'PATCH', pattern: /^\/api\/me$/, handler: updateMe, auth: true },
+  { method: 'POST', pattern: /^\/api\/collections$/, handler: postCollection, auth: true },
+  { method: 'PATCH', pattern: new RegExp(`^/api/collections/${ID}$`), handler: patchCollection, auth: true },
+  { method: 'GET', pattern: new RegExp(`^/api/collections/${ID}/members$`), handler: getMembers, auth: true },
+  { method: 'POST', pattern: new RegExp(`^/api/collections/${ID}/invites$`), handler: postInvite, auth: true },
+  { method: 'DELETE', pattern: new RegExp(`^/api/collections/${ID}/invites$`), handler: deleteInvites, auth: true },
+  { method: 'POST', pattern: /^\/api\/invites\/lookup$/, handler: lookupInvite, auth: false },
+  { method: 'POST', pattern: /^\/api\/invites\/accept$/, handler: acceptInvite, auth: true },
+];
+
+function errorResponse(error: ApiError, ctx: Pick<Ctx, 'locale'>, headers: Headers = new Headers()): Response {
+  headers.set('Cache-Control', 'no-store');
+  if (error.code === 'METHOD_NOT_ALLOWED' && typeof error.extra.allow === 'string') headers.set('Allow', error.extra.allow);
+  const extra = Object.fromEntries(Object.entries(error.extra).filter(([key]) => key !== 'allow'));
+  return Response.json(
+    { error: { code: error.code, message: t(ctx.locale, `api.errors.${error.code}`), ...extra } },
+    { status: error.status, headers },
+  );
+}
+
+async function handleApi(request: Request, env: Env, url: URL): Promise<Response> {
   const locale = localeFromHeader(request.headers.get('Accept-Language'));
-  if (path === '/api/health') {
-    if (request.method !== 'GET' && request.method !== 'HEAD') {
-      return apiError(405, 'METHOD_NOT_ALLOWED', t(locale, 'api.methodNotAllowed'), { Allow: 'GET, HEAD' });
+  const ctx: Ctx = { request, env, url, locale, responseHeaders: new Headers() };
+  try {
+    // CSRF: browsers always send Origin on cross-site writes; refuse any that is not ours.
+    // (SameSite=Lax cookies already keep cross-site POSTs anonymous; this is the second lock.)
+    const origin = request.headers.get('Origin');
+    if (request.method !== 'GET' && request.method !== 'HEAD' && origin !== null && origin !== url.origin) {
+      throw new ApiError(403, 'FORBIDDEN_ORIGIN');
     }
-    return handleHealth(env);
+
+    const matching = routes.filter((r) => r.pattern.test(url.pathname));
+    if (matching.length === 0) throw new ApiError(404, 'NOT_FOUND');
+    const method = request.method === 'HEAD' ? 'GET' : request.method;
+    const route = matching.find((r) => r.method === method);
+    if (!route) {
+      const allowed = matching.flatMap((r) => (r.method === 'GET' ? ['GET', 'HEAD'] : [r.method]));
+      throw new ApiError(405, 'METHOD_NOT_ALLOWED', { allow: [...new Set(allowed)].join(', ') });
+    }
+    const params = url.pathname.match(route.pattern)?.slice(1) ?? [];
+
+    let response: Response;
+    if (route.auth) {
+      const auth = await authenticate(request, env);
+      if (!auth) throw new ApiError(401, 'UNAUTHORIZED');
+      if (auth.renewedCookie) ctx.responseHeaders.append('Set-Cookie', auth.renewedCookie);
+      response = await (route.handler as AuthedHandler)({ ...ctx, user: auth.user, sessionHash: auth.sessionHash }, ...params);
+    } else {
+      response = await (route.handler as PublicHandler)(ctx, ...params);
+    }
+
+    if ([...ctx.responseHeaders.keys()].length === 0) return response;
+    const out = new Response(response.body, response);
+    ctx.responseHeaders.forEach((value, key) => out.headers.append(key, value));
+    return out;
+  } catch (error) {
+    if (error instanceof ApiError) return errorResponse(error, ctx, error.status === 401 ? new Headers() : ctx.responseHeaders);
+    throw error;
   }
-  return apiError(404, 'NOT_FOUND', t(locale, 'api.notFound'));
 }
 
 export async function route(request: Request, env: Env): Promise<Response> {
@@ -30,7 +97,7 @@ export async function route(request: Request, env: Env): Promise<Response> {
   }
 
   if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
-    return handleApi(request, env, url.pathname);
+    return handleApi(request, env, url);
   }
   // Everything else is the app shell and its static files (run_worker_first: true sends
   // every request here first, so the Worker decides what is public).
@@ -42,9 +109,9 @@ export async function route(request: Request, env: Env): Promise<Response> {
 }
 
 /**
- * A page the app itself renders (/opskrift/…): a GET for HTML whose last path segment has no
- * file extension. Missing scripts, fonts and locale files keep their 404 instead of getting
- * the app shell (Cloudflare's single-page-application mode would answer those with HTML too).
+ * A page the app itself renders (/join, later /opskrift/…): a GET for HTML whose last path
+ * segment has no file extension. Missing scripts, fonts and locale files keep their 404
+ * instead of getting the app shell.
  */
 function isAppNavigation(request: Request, url: URL): boolean {
   if (request.method !== 'GET' && request.method !== 'HEAD') return false;
@@ -59,9 +126,9 @@ export default {
     try {
       response = await route(request, env);
     } catch (error) {
-      console.error('[fetch] unhandled error:', error);
+      console.error('[fetch] unhandled error:', error instanceof Error ? `${error.name}: ${error.message}` : error);
       const locale = localeFromHeader(request.headers.get('Accept-Language'));
-      response = apiError(500, 'INTERNAL', t(locale, 'api.internal'));
+      response = errorResponse(new ApiError(500, 'INTERNAL'), { locale });
     }
     return withSecurityHeaders(response, env);
   },

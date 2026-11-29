@@ -1,0 +1,74 @@
+{
+  "INVALID_REQUEST": {
+    "text": "The request could not be understood.",
+    "context": "Error shown to the user for API error INVALID_REQUEST"
+  },
+  "NOT_FOUND": {
+    "text": "Not found.",
+    "context": "Error shown to the user for API error NOT_FOUND"
+  },
+  "METHOD_NOT_ALLOWED": {
+    "text": "That isn't possible here.",
+    "context": "Error shown to the user for API error METHOD_NOT_ALLOWED"
+  },
+  "FORBIDDEN_ORIGIN": {
+    "text": "The request came from another website.",
+    "context": "Error shown to the user for API error FORBIDDEN_ORIGIN"
+  },
+  "UNAUTHORIZED": {
+    "text": "You're not logged in.",
+    "context": "Error shown to the user for API error UNAUTHORIZED"
+  },
+  "FORBIDDEN": {
+    "text": "You don't have access to that.",
+    "context": "Error shown to the user for API error FORBIDDEN"
+  },
+  "INVALID_EMAIL": {
+    "text": "That doesn't look like an email address.",
+    "context": "Error shown to the user for API error INVALID_EMAIL"
+  },
+  "NOT_INVITED": {
+    "text": "Ret godt is invite-only. Ask for an invitation link.",
+    "context": "Error shown to the user for API error NOT_INVITED"
+  },
+  "INVALID_LOGIN_CODE": {
+    "text": "That code isn't right.",
+    "context": "Error shown to the user for API error INVALID_LOGIN_CODE"
+  },
+  "LOGIN_CODE_EXPIRED": {
+    "text": "The code has expired. Ask for a new one.",
+    "context": "Error shown to the user for API error LOGIN_CODE_EXPIRED"
+  },
+  "EMAIL_UNAVAILABLE": {
+    "text": "We can't send emails right now. Try again in a moment.",
+    "context": "Error shown to the user for API error EMAIL_UNAVAILABLE"
+  },
+  "TOO_MANY_REQUESTS": {
+    "text": "Too many attempts. Wait a little and try again.",
+    "context": "Error shown to the user for API error TOO_MANY_REQUESTS"
+  },
+  "INVALID_NAME": {
+    "text": "Enter a name of at most 60 characters.",
+    "context": "Error shown to the user for API error INVALID_NAME"
+  },
+  "INVITE_INVALID": {
+    "text": "The invitation has expired or been withdrawn.",
+    "context": "Error shown to the user for API error INVITE_INVALID"
+  },
+  "TOO_MANY_COLLECTIONS": {
+    "text": "You're in too many collections.",
+    "context": "Error shown to the user for API error TOO_MANY_COLLECTIONS"
+  },
+  "TOO_MANY_INVITES": {
+    "text": "There are too many active invitations. Withdraw some first.",
+    "context": "Error shown to the user for API error TOO_MANY_INVITES"
+  },
+  "INTERNAL": {
+    "text": "Something went wrong. Please try again in a moment.",
+    "context": "Error shown to the user for API error INTERNAL"
+  },
+  "NETWORK": {
+    "text": "No connection. Check your network and try again.",
+    "context": "Error shown when the request could not reach the server"
+  }
+}

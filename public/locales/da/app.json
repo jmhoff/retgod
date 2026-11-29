@@ -1,7 +1,29 @@
 {
-  "name": { "text": "Ret godt", "context": "App name, shown in the header and the browser tab. Not translated." },
-  "tagline": { "text": "Familiens opskrifter samlet ét sted", "context": "One line under the app name on the start screen" },
-  "comingSoon": { "text": "Vi er ved at bygge. Snart kan I lægge jeres opskrifter ind her.", "context": "Placeholder on the start screen until the recipe list exists" },
-  "loading": { "text": "Henter …", "context": "Shown while the app loads" },
-  "previewBuild": { "text": "Preview · bygget {time}", "context": "Footer note shown only on the preview environment", "variables": { "time": "Date and time of the last commit" } }
+  "name": {
+    "text": "Ret godt",
+    "context": "App name, shown in the header and the browser tab. Not translated."
+  },
+  "tagline": {
+    "text": "Familiens opskrifter samlet ét sted",
+    "context": "One line under the app name on the login screen"
+  },
+  "loading": {
+    "text": "Henter …",
+    "context": "Shown while the app loads"
+  },
+  "emptyTitle": {
+    "text": "Her kommer jeres opskrifter",
+    "context": "Heading of the empty recipe list"
+  },
+  "comingSoon": {
+    "text": "Vi er ved at bygge. Snart kan I lægge jeres opskrifter ind her.",
+    "context": "Placeholder under the empty-list heading until recipes exist"
+  },
+  "previewBuild": {
+    "text": "Preview · bygget {time}",
+    "context": "Footer note shown only on the preview environment",
+    "variables": {
+      "time": "Date and time of the last commit"
+    }
+  }
 }

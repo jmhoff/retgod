@@ -13,7 +13,20 @@ when a decision changes.
 - `frontend/app.ts` → `public/app.js` (built by `build.mjs`, **gitignored**; never edit it).
 - `public/` — app shell (`index.html`, `app.css`). `public/fonts/` is copied from npm at build (gitignored).
 - `migrations/` — D1 migrations, `NNN_description.sql`. Never edit one that has run in production.
-- `test/` — vitest with in-memory fakes (`test/helpers.ts`).
+- `test/` — vitest. `test/integration.ts` runs the Worker against real in-memory D1 and KV
+  (`getPlatformProxy`) with all migrations and a fake EMAIL binding; `test/helpers.ts` has plain fakes.
+
+## Accounts and access
+
+- Login is a 6-digit code by email only (`src/routes/auth.ts`). Codes, session tokens and invite tokens
+  are stored only as SHA-256 hashes (KV / D1). Session cookie `__Host-session` (HttpOnly, Secure, Lax).
+- Invite-only: existing users, the `OWNER_EMAIL` secret, or someone holding a valid invitation link.
+  The owner gets the first collection ("Familien") on first login.
+- Every API write must come from our own Origin and send JSON (`src/index.ts`, `readJson()`).
+- Collection access: `requireRole()` in `src/services/collections.ts` — 404 for non-members (ids cannot be
+  probed), 403 for members doing owner things. Owners rename and withdraw invitations; any member invites.
+- Local: `npm run dev` sets `OWNER_EMAIL=ejer@retgod.test`; with no EMAIL binding the code is printed to
+  the console.
 
 ## Commands
 
@@ -45,7 +58,8 @@ and open PRs against `preview`.
   Exceptions: `theme-color` in `index.html` (a meta tag cannot read CSS variables; keep it equal to
   `--color-bg`) and the brand name in `<title>`, which stays as the fallback if texts fail to load.
   Body text ≥ 17px, tap targets ≥ 44px, zoom always allowed. No emojis in the UI.
-- **No `alert()`/`confirm()`/`prompt()`.**
+- **No `alert()`/`confirm()`/`prompt()`.** Use `confirmAction()`, `showToast()` and `<dialog class="sheet">` (`frontend/ui.ts`).
+- **User data into the DOM only via `textContent`**, never `innerHTML`.
 - **CSP** allows only `'self'`: no inline scripts or styles, no CDNs. Self-host anything new.
 - `/api/health` is public: it returns the environment name (`local`/`preview`/`prod`) and booleans only —
   never ids, resource names or error text.

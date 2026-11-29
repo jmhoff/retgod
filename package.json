@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node build.mjs",
     "build:watch": "node build.mjs --watch",
-    "dev": "node build.mjs && wrangler dev --local",
+    "dev": "node build.mjs && npm run db:migrate && wrangler dev --local --var OWNER_EMAIL:ejer@retgod.test",
     "typecheck": "node scripts/merge-locales.mjs && tsc --noEmit && tsc --noEmit -p tsconfig.frontend.json",
     "lint": "eslint frontend/ src/ test/",
     "test": "node scripts/merge-locales.mjs && vitest run",
