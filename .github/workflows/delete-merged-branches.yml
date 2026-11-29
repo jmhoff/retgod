@@ -1,0 +1,28 @@
+# Deletes a feature branch (claude/* or ccr-*) after its pull request is merged.
+# Replaces GitHub's "Automatically delete head branches" setting, which would also
+# delete `preview` when it is merged into `main` (branch rulesets are not enforced
+# on this private repository).
+name: Delete merged feature branch
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+
+jobs:
+  delete-branch:
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (startsWith(github.event.pull_request.head.ref, 'claude/') ||
+       startsWith(github.event.pull_request.head.ref, 'ccr-'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete head branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          REPO: ${{ github.repository }}
+        run: gh api -X DELETE "repos/$REPO/git/refs/heads/$BRANCH" || echo "Branch already gone"

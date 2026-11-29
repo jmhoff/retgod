@@ -1,0 +1,5 @@
+{
+  "notFound": { "text": "Not found.", "context": "API error: unknown endpoint (404)" },
+  "methodNotAllowed": { "text": "That isn't possible here.", "context": "API error: HTTP method not allowed on this endpoint (405)" },
+  "internal": { "text": "Something went wrong. Please try again in a moment.", "context": "API error: unexpected server error (500)" }
+}

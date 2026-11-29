@@ -1,0 +1,55 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // One Worker serves the app, the API and (later) the share pages. It is the only
+  // way in to data and photos. See README.md → "Første opsætning i Cloudflare".
+  "name": "retgod-local",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "observability": { "logs": { "enabled": true, "invocation_logs": true } },
+
+  // Top level = local development (`npm run dev`). The ids below only name local
+  // simulated resources; preview and prod have their own under "env".
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": true },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "retgod-db-local", "database_id": "local", "migrations_dir": "migrations" }
+  ],
+  // Private bucket: no public access, no r2.dev and no custom domain. Only this Worker reads it.
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "retgod-photos-local" }],
+  "kv_namespaces": [{ "binding": "SESSIONS", "id": "local" }],
+  // Never the prod gateway from a developer machine.
+  "vars": { "APP_ENV": "local", "AI_GATEWAY_ID": "retgod-preview" },
+
+  // ─── Environments ───────────────────────────────────────────────────────────
+  // Bindings are not inherited by named environments, so each lists all of them.
+  // REPLACE_WITH_… ids are filled in once the resources exist (README.md); until
+  // then `wrangler deploy` refuses, so nothing can deploy half-configured.
+  "env": {
+    "preview": {
+      "name": "retgod-preview",
+      "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": true },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "retgod-db-preview", "database_id": "REPLACE_WITH_PREVIEW_D1_ID", "migrations_dir": "migrations" }
+      ],
+      "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "retgod-photos-preview" }],
+      "kv_namespaces": [{ "binding": "SESSIONS", "id": "REPLACE_WITH_PREVIEW_KV_ID" }],
+      "ai": { "binding": "AI" },
+      "routes": [{ "pattern": "preview.retgod.dk", "custom_domain": true }],
+      "vars": { "APP_ENV": "preview", "AI_GATEWAY_ID": "retgod-preview" }
+    },
+    "prod": {
+      "name": "retgod",
+      "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": true },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "retgod-db", "database_id": "REPLACE_WITH_PROD_D1_ID", "migrations_dir": "migrations" }
+      ],
+      "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "retgod-photos" }],
+      "kv_namespaces": [{ "binding": "SESSIONS", "id": "REPLACE_WITH_PROD_KV_ID" }],
+      "ai": { "binding": "AI" },
+      "routes": [
+        { "pattern": "retgod.dk", "custom_domain": true },
+        { "pattern": "www.retgod.dk", "custom_domain": true }
+      ],
+      "vars": { "APP_ENV": "prod", "AI_GATEWAY_ID": "retgod" }
+    }
+  }
+}

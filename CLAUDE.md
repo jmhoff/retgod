@@ -1,0 +1,51 @@
+# Claude Code instructions for Ret godt
+
+Family recipe app on Cloudflare (Worker + D1 + KV + private R2 + Gemini via AI Gateway), built on the
+same patterns as Frosti (`jmhoff/freezer-app`). The plan is the Claude Docs doc "Ret godt – plan (udkast)"
+(https://claude.ai/artifact/FKuvnynjmHBgbG2cYZraUn) — read it before larger changes and keep it in sync
+when a decision changes.
+
+## Layout
+
+- `src/index.ts` — Worker entry: `www` → bare domain, `/api/*` routes, everything else → static assets
+  (`run_worker_first: true`, so the Worker decides what is public). Security headers in `src/security.ts`.
+- `src/routes/` — API routes. `src/services/gemini.ts` — the only way to call Gemini (through AI Gateway).
+- `frontend/app.ts` → `public/app.js` (built by `build.mjs`, **gitignored**; never edit it).
+- `public/` — app shell (`index.html`, `app.css`). `public/fonts/` is copied from npm at build (gitignored).
+- `migrations/` — D1 migrations, `NNN_description.sql`. Never edit one that has run in production.
+- `test/` — vitest with in-memory fakes (`test/helpers.ts`).
+
+## Commands
+
+```bash
+npm run dev         # build + wrangler dev --local on :8787
+npm run typecheck   # merges locales first, then tsc for backend and frontend
+npm run lint
+npm test
+npm run build       # locales + fonts + public/app.js
+```
+
+Deploys run from Cloudflare Workers Builds: `preview` branch → `npm run deploy:preview`,
+`main` → `npm run deploy`. Both apply D1 migrations before `wrangler deploy`. Work on a feature branch
+and open PRs against `preview`.
+
+## Rules
+
+- **Language:** Danish first; i18n from the start. No user-facing text in code: `data-i18n*` in
+  `index.html`, `t()` in TypeScript. Keys live in split files `public/locales/{lang}/{section}.json`
+  (frontend) and `src/locales/{lang}/{section}.json` (backend) with `text` + English `context`. Every key
+  must exist in every language — `scripts/merge-locales.mjs` fails the build otherwise. Write natural
+  Danish, not translated English.
+- **The personal tone is kept.** The AI never changes recipe content on its own; changes are proposals the
+  user approves. Raw import text is kept; every change is a new version.
+- **Photos are private.** The R2 bucket has no public access. Every photo response goes through the
+  Worker after a session or share-link check, with `Cache-Control: private`. Never add a public R2 URL.
+- **AI:** only through `generateJson()` (AI Gateway, JSON answers). Never log prompts or recipe text.
+- **Design tokens:** colours, radii, font sizes only via the variables in `:root` of `public/app.css`.
+  Exceptions: `theme-color` in `index.html` (a meta tag cannot read CSS variables; keep it equal to
+  `--color-bg`) and the brand name in `<title>`, which stays as the fallback if texts fail to load.
+  Body text ≥ 17px, tap targets ≥ 44px, zoom always allowed. No emojis in the UI.
+- **No `alert()`/`confirm()`/`prompt()`.**
+- **CSP** allows only `'self'`: no inline scripts or styles, no CDNs. Self-host anything new.
+- `/api/health` is public: it returns the environment name (`local`/`preview`/`prod`) and booleans only —
+  never ids, resource names or error text.

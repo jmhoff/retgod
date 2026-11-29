@@ -1,0 +1,5 @@
+{
+  "notFound": { "text": "Siden findes ikke.", "context": "API error: unknown endpoint (404)" },
+  "methodNotAllowed": { "text": "Det kan man ikke her.", "context": "API error: HTTP method not allowed on this endpoint (405)" },
+  "internal": { "text": "Noget gik galt. Prøv igen om lidt.", "context": "API error: unexpected server error (500)" }
+}

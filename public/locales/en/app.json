@@ -1,0 +1,7 @@
+{
+  "name": { "text": "Ret godt", "context": "App name, shown in the header and the browser tab. Not translated." },
+  "tagline": { "text": "The family's recipes, all in one place", "context": "One line under the app name on the start screen" },
+  "comingSoon": { "text": "We're still building. Soon you can add your recipes here.", "context": "Placeholder on the start screen until the recipe list exists" },
+  "loading": { "text": "Loading …", "context": "Shown while the app loads" },
+  "previewBuild": { "text": "Preview · built {time}", "context": "Footer note shown only on the preview environment", "variables": { "time": "Date and time of the last commit" } }
+}
