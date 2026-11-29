@@ -28,7 +28,7 @@ viser `"ai": false`, og resten virker.
 | AI | AI-binding | AI-binding |
 | Deploy | `npm run deploy:preview` | `npm run deploy` |
 
-Deploy-scripts bygger, kører nye D1-migrationer og deployer. Fejler en migration, deployes intet.
+Deploy-scripts bygger, opretter D1-databasen hvis den mangler, kører nye D1-migrationer og deployer. Fejler en migration, deployes intet.
 
 ## Første opsætning i Cloudflare
 
@@ -39,16 +39,9 @@ Gøres én gang, med en konto der må redigere Workers, D1, KV, R2 og DNS.
    `www.retgod.dk` og `preview.retgod.dk` som custom domains — der må ikke ligge andre DNS-poster
    på de tre navne.
 
-2. **Ressourcer** (indsæt de udskrevne id'er i `wrangler.jsonc` i stedet for `REPLACE_WITH_…`):
-
-   ```bash
-   npx wrangler d1 create retgod-db-preview
-   npx wrangler d1 create retgod-db
-   npx wrangler kv namespace create retgod-sessions-preview
-   npx wrangler kv namespace create retgod-sessions
-   npx wrangler r2 bucket create retgod-photos-preview
-   npx wrangler r2 bucket create retgod-photos
-   ```
+2. **Ressourcer** oprettes automatisk ved første deploy: `scripts/ensure-d1.mjs` opretter
+   D1-databasen (Vesteuropa), før migrationerne kører, og `wrangler deploy` opretter KV og
+   R2. Der skal ingen id'er i `wrangler.jsonc`.
 
 3. **Fotos skal forblive private.** Slå hverken *Public access*, `r2.dev`-domænet eller et eget
    domæne til på de to buckets. Kun Worker'en læser dem gennem sin binding.

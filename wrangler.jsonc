@@ -22,17 +22,18 @@
 
   // ─── Environments ───────────────────────────────────────────────────────────
   // Bindings are not inherited by named environments, so each lists all of them.
-  // REPLACE_WITH_… ids are filled in once the resources exist (README.md); until
-  // then `wrangler deploy` refuses, so nothing can deploy half-configured.
+  // No resource ids: `wrangler deploy` creates missing KV and R2 itself (automatic
+  // provisioning) and keeps using them; D1 is found by database_name and created
+  // before migrations by scripts/ensure-d1.mjs.
   "env": {
     "preview": {
       "name": "retgod-preview",
       "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": true },
       "d1_databases": [
-        { "binding": "DB", "database_name": "retgod-db-preview", "database_id": "REPLACE_WITH_PREVIEW_D1_ID", "migrations_dir": "migrations" }
+        { "binding": "DB", "database_name": "retgod-db-preview", "migrations_dir": "migrations" }
       ],
       "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "retgod-photos-preview" }],
-      "kv_namespaces": [{ "binding": "SESSIONS", "id": "REPLACE_WITH_PREVIEW_KV_ID" }],
+      "kv_namespaces": [{ "binding": "SESSIONS" }],
       // Gemini via AI Gateway, billed by Cloudflare — no API key.
       "ai": { "binding": "AI" },
       "routes": [{ "pattern": "preview.retgod.dk", "custom_domain": true }],
@@ -42,10 +43,10 @@
       "name": "retgod",
       "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": true },
       "d1_databases": [
-        { "binding": "DB", "database_name": "retgod-db", "database_id": "REPLACE_WITH_PROD_D1_ID", "migrations_dir": "migrations" }
+        { "binding": "DB", "database_name": "retgod-db", "migrations_dir": "migrations" }
       ],
       "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "retgod-photos" }],
-      "kv_namespaces": [{ "binding": "SESSIONS", "id": "REPLACE_WITH_PROD_KV_ID" }],
+      "kv_namespaces": [{ "binding": "SESSIONS" }],
       // Gemini via AI Gateway, billed by Cloudflare — no API key.
       "ai": { "binding": "AI" },
       "routes": [
