@@ -1,4 +1,4 @@
-// Ret godt — frontend entry. Compiled to public/app.js by build.mjs (never edit that file).
+// Ret god — frontend entry. Compiled to public/app.js by build.mjs (never edit that file).
 import { api, errorMessage } from './api.ts';
 import { bindAuth, PENDING_INVITE_KEY, setLoginError, showLogin, showScreen } from './auth.ts';
 import { bindCollections, renderCollectionName } from './collections.ts';

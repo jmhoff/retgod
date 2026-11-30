@@ -1,4 +1,4 @@
-/* Ret godt — design direction E (see the plan's Design section).
+/* Ret god — design direction E (see the plan's Design section).
    Never write raw colors, radii or font sizes below :root — use the tokens. */
 
 @font-face {

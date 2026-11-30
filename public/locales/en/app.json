@@ -1,6 +1,6 @@
 {
   "name": {
-    "text": "Ret godt",
+    "text": "Ret god",
     "context": "App name, shown in the header and the browser tab. Not translated."
   },
   "tagline": {
@@ -19,7 +19,7 @@
     }
   },
   "brand": {
-    "text": "Ret godt.",
+    "text": "Ret god.",
     "context": "Big brand heading on the recipe list (with the full stop, as in the design). Not translated."
   }
 }

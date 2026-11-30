@@ -100,7 +100,7 @@
     "context": "Toast after copying the link"
   },
   "shareText": {
-    "text": "Join “{collection}” on Ret godt, where we keep the family's recipes.",
+    "text": "Join “{collection}” on Ret god, where we keep the family's recipes.",
     "context": "Text sent along with the invitation link in the share sheet",
     "variables": {
       "collection": "Collection name"

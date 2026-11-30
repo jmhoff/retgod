@@ -1,7 +1,7 @@
-# Ret godt
+# Ret god
 
 Familiens opskrifter samlet ét sted — en Cloudflare Worker på [retgod.dk](https://retgod.dk).
-Planen ligger i Claude Docs: *Ret godt – plan (udkast)*.
+Planen ligger i Claude Docs: *Ret god – plan (udkast)*.
 
 ## Udvikling
 

@@ -1,4 +1,4 @@
-// Ret godt — Cloudflare Worker entry point. Serves the app (static assets), the API and,
+// Ret god — Cloudflare Worker entry point. Serves the app (static assets), the API and,
 // later, the share pages. It is the only way in to D1, KV and the private photo bucket.
 import type { Env } from './types.ts';
 import { localeFromHeader, t } from './i18n.ts';

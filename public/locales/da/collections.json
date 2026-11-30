@@ -100,7 +100,7 @@
     "context": "Toast after copying the link"
   },
   "shareText": {
-    "text": "Kom med i »{collection}« på Ret godt, hvor vi samler familiens opskrifter.",
+    "text": "Kom med i »{collection}« på Ret god, hvor vi samler familiens opskrifter.",
     "context": "Text sent along with the invitation link in the share sheet",
     "variables": {
       "collection": "Collection name"

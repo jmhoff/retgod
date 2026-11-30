@@ -11,7 +11,7 @@ const translations: Record<Locale, Tree> = { da, en };
 
 /**
  * Picks the first supported language from an Accept-Language header.
- * Ret godt is Danish first, so anything unsupported gets Danish, not English.
+ * Ret god is Danish first, so anything unsupported gets Danish, not English.
  * Later the collection's own language will take over (collections.language).
  */
 export function localeFromHeader(header: string | null): Locale {

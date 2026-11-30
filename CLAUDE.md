@@ -1,7 +1,7 @@
-# Claude Code instructions for Ret godt
+# Claude Code instructions for Ret god
 
 Family recipe app on Cloudflare (Worker + D1 + KV + private R2 + Gemini via the AI binding), built on the
-same patterns as Frosti (`jmhoff/freezer-app`). The plan is the Claude Docs doc "Ret godt – plan (udkast)"
+same patterns as Frosti (`jmhoff/freezer-app`). The plan is the Claude Docs doc "Ret god – plan (udkast)"
 (https://claude.ai/artifact/FKuvnynjmHBgbG2cYZraUn) — read it before larger changes and keep it in sync
 when a decision changes.
 

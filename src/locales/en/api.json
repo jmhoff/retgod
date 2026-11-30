@@ -29,7 +29,7 @@
       "context": "API error INVALID_EMAIL (fallback text; the app shows its own errors.INVALID_EMAIL)"
     },
     "NOT_INVITED": {
-      "text": "Ret godt is invite-only. Ask for an invitation link.",
+      "text": "Ret god is invite-only. Ask for an invitation link.",
       "context": "API error NOT_INVITED (fallback text; the app shows its own errors.NOT_INVITED)"
     },
     "INVALID_LOGIN_CODE": {

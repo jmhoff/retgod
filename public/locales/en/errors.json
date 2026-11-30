@@ -28,7 +28,7 @@
     "context": "Error shown to the user for API error INVALID_EMAIL"
   },
   "NOT_INVITED": {
-    "text": "Ret godt is invite-only. Ask for an invitation link.",
+    "text": "Ret god is invite-only. Ask for an invitation link.",
     "context": "Error shown to the user for API error NOT_INVITED"
   },
   "INVALID_LOGIN_CODE": {

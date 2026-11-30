@@ -28,7 +28,7 @@
     "context": "Error shown to the user for API error INVALID_EMAIL"
   },
   "NOT_INVITED": {
-    "text": "Ret godt er kun for inviterede. Bed om et invitationslink.",
+    "text": "Ret god er kun for inviterede. Bed om et invitationslink.",
     "context": "Error shown to the user for API error NOT_INVITED"
   },
   "INVALID_LOGIN_CODE": {
