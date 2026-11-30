@@ -1,7 +1,8 @@
 // Builds everything the Worker serves from public/ that is not committed:
 //   1. merges split locale files (fails the build on missing translations)
 //   2. copies the self-hosted fonts from npm packages into public/fonts/
-//   3. compiles frontend/app.ts → public/app.js (minified; --watch: unminified with source maps)
+//   3. compiles frontend/app.ts → public/app.js and sw/sw.ts → public/sw.js
+//      (minified; --watch: unminified with source maps)
 import * as esbuild from 'esbuild';
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync } from 'node:fs';
@@ -30,10 +31,14 @@ try {
 
 /** @type {esbuild.BuildOptions} */
 const config = {
-  entryPoints: ['frontend/app.ts'],
+  // The service worker must live at /sw.js so its scope is the whole app.
+  entryPoints: [
+    { in: 'frontend/app.ts', out: 'app' },
+    { in: 'sw/sw.ts', out: 'sw' },
+  ],
   bundle: true,
   format: 'iife',
-  outfile: 'public/app.js',
+  outdir: 'public',
   target: 'es2022',
   minify: !watch,
   sourcemap: watch ? 'inline' : false,

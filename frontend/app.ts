@@ -1,5 +1,5 @@
 // Ret god — frontend entry. Compiled to public/app.js by build.mjs (never edit that file).
-import { api, errorMessage } from './api.ts';
+import { api, ApiClientError, errorMessage } from './api.ts';
 import { bindAuth, PENDING_INVITE_KEY, setLoginError, showLogin, showScreen } from './auth.ts';
 import { bindCollections, renderCollectionName } from './collections.ts';
 import { loadTranslations, t, updateUI } from './i18n.ts';
@@ -75,7 +75,14 @@ function showBuildInfo(): void {
   el.hidden = false;
 }
 
+/** The service worker (sw/sw.ts) makes the app installable and lets it start offline. */
+function registerServiceWorker(): void {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register('/sw.js').catch((error: unknown) => console.error('[sw]', error));
+}
+
 async function init(): Promise<void> {
+  registerServiceWorker();
   captureInvite();
   try {
     // Danish for now; later the language of the chosen collection.
@@ -109,6 +116,10 @@ async function init(): Promise<void> {
   } catch (error) {
     showScreen('login');
     setLoginError(errorMessage(error));
+    // Started offline (from the home screen, say): try again once the network is back.
+    if (error instanceof ApiClientError && error.code === 'NETWORK') {
+      window.addEventListener('online', () => location.reload(), { once: true });
+    }
     return;
   }
   await enterApp();

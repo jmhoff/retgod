@@ -22,6 +22,10 @@ when a decision changes.
 - `frontend/app.ts` (entry, routing `/`, `/ny`, `/opskrift/<id>`) + `frontend/views/*` → `public/app.js`
   (built by `build.mjs`, **gitignored**; never edit it).
 - `public/` — app shell (`index.html`, `app.css`). `public/fonts/` is copied from npm at build (gitignored).
+- PWA: `public/manifest.webmanifest`, icons in `public/icons/` (committed; redraw with
+  `node scripts/make-icons.mjs`), service worker `sw/sw.ts` → `public/sw.js` (gitignored). The service
+  worker stores only the app shell (`sw/routes.ts`), network first — never `/api/*` or `/d/*`, so no
+  private data or photos are kept on the device. Add new shell files (fonts, locales) to `SHELL`.
 - `migrations/` — D1 migrations, `NNN_description.sql`. Never edit one that has run in production.
 - `test/` — vitest. `test/integration.ts` runs the Worker against real in-memory D1 and KV
   (`getPlatformProxy`) with all migrations and a fake EMAIL binding; `test/helpers.ts` has plain fakes.
