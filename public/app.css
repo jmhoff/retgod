@@ -56,6 +56,8 @@
   --text-2xl: 2.125rem;
   --text-3xl: 2.625rem;
   --text-4xl: 2.875rem;
+  /* Page and recipe titles: shrink with the screen so long words fit on phones. */
+  --text-title: clamp(var(--text-2xl), 9vw, var(--text-3xl));
 
   --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
   --font-body: 'Hanken Grotesk', system-ui, sans-serif;
@@ -348,7 +350,7 @@ textarea { min-height: 12rem; resize: vertical; line-height: 1.5; }
   background: var(--color-accent-tint);
   border-radius: var(--radius-pill);
 }
-.page-title { font-size: var(--text-3xl); font-weight: 800; line-height: 0.95; letter-spacing: -0.035em; }
+.page-title { font-size: var(--text-title); font-weight: 800; line-height: 0.95; letter-spacing: -0.035em; hyphens: auto; overflow-wrap: anywhere; }
 .list-button-danger { color: var(--color-danger); font-weight: 600; }
 .list-quote { font-style: italic; }
 
@@ -454,7 +456,7 @@ textarea { min-height: 12rem; resize: vertical; line-height: 1.5; }
   text-overflow: ellipsis;
 }
 .recipe-card-text { display: flex; flex-direction: column; gap: 2px; }
-.recipe-card-title { font-family: var(--font-display); font-weight: 700; font-size: var(--text-base); line-height: 1.15; overflow-wrap: anywhere; }
+.recipe-card-title { font-family: var(--font-display); font-weight: 700; font-size: var(--text-base); line-height: 1.15; hyphens: auto; overflow-wrap: anywhere; }
 .recipe-card-wide .recipe-card-title { font-size: var(--text-xl); letter-spacing: -0.02em; }
 .recipe-card-meta { font-size: var(--text-sm); color: var(--color-text-muted); }
 
@@ -546,7 +548,7 @@ textarea { min-height: 12rem; resize: vertical; line-height: 1.5; }
   border-radius: var(--radius-pill);
 }
 .recipe-page { padding: var(--space-6) max(var(--space-4), env(safe-area-inset-right)) 0 max(var(--space-4), env(safe-area-inset-left)); }
-.recipe-title { font-size: var(--text-3xl); font-weight: 800; line-height: 0.95; letter-spacing: -0.035em; overflow-wrap: anywhere; }
+.recipe-title { font-size: var(--text-title); font-weight: 800; line-height: 0.95; letter-spacing: -0.035em; hyphens: auto; overflow-wrap: anywhere; }
 .recipe-meta { margin: var(--space-3) 0 0; }
 .recipe-version { margin-top: var(--space-6); }
 
@@ -790,7 +792,7 @@ dialog.cook::backdrop { background: var(--color-bg); }
 .cook-amount { font-weight: 600; color: var(--color-accent-text); }
 .cook-step { flex: 1; overflow-y: auto; padding: var(--space-6) 0; }
 .cook-step[hidden] { display: none; }
-.cook-step-text { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.cook-step-text { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 500; line-height: 1.3; hyphens: auto; overflow-wrap: anywhere; }
 .cook-step-meta { margin: var(--space-4) 0 0; font-size: var(--text-lg); font-weight: 600; color: var(--color-accent-text); }
 .cook-awake { margin: 0 0 var(--space-2); }
 .cook-nav {
