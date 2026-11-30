@@ -142,20 +142,8 @@
       "context": "Recipe label \"note\" (view, editor headings and lines – keep it short, no colon)"
     },
     "tips": {
-      "text": "Gode råd",
-      "context": "Recipe label \"tips\" (view, editor headings and lines – keep it short, no colon)"
-    },
-    "makeAhead": {
-      "text": "Kan laves i forvejen",
-      "context": "Recipe label \"makeAhead\" (view, editor headings and lines – keep it short, no colon)"
-    },
-    "storage": {
-      "text": "Opbevaring",
-      "context": "Recipe label \"storage\" (view, editor headings and lines – keep it short, no colon)"
-    },
-    "serving": {
-      "text": "Servering",
-      "context": "Recipe label \"serving\" (view, editor headings and lines – keep it short, no colon)"
+      "text": "Tips",
+      "context": "Recipe label \"tips\": heading of the tips section in the text editor (keep it short, no colon)"
     },
     "gaps": {
       "text": "Det står der ikke",
@@ -184,6 +172,10 @@
     "time": {
       "text": "Tid",
       "context": "Recipe label \"time\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "tip": {
+      "text": "Tip",
+      "context": "Label on a tip card at the bottom of a recipe"
     }
   },
   "durations": {
@@ -229,5 +221,13 @@
     "variables": {
       "date": "Date"
     }
+  },
+  "removeGap": {
+    "text": "Fjern",
+    "context": "Small button next to an item under \"Det står der ikke\": removes it (saved as a new version)"
+  },
+  "gapRemoved": {
+    "text": "Punktet er fjernet",
+    "context": "Toast after removing an item from \"Det står der ikke\""
   }
 }

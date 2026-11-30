@@ -47,7 +47,8 @@ export interface Recipe {
   ingredientGroups: IngredientGroup[];
   stepGroups: StepGroup[];
   notes: string[];
-  tips: { makeAhead: string | null; storage: string | null; serving: string | null };
+  /** Good advice, any number, shown as cards at the bottom (make ahead, storage, serving …). */
+  tips: string[];
   /** What the import could not find (shown as holes, never filled in by the AI). */
   gaps: string[];
   source: { kind: 'person' | 'web' | 'book' | 'other' | null; label: string | null; url: string | null };
@@ -126,7 +127,6 @@ export function validateRecipe(input: unknown): ValidationResult {
   const root = obj(input, 'recipe');
   const title = str(root.title, 'title', LIMITS.title, true) ?? '';
   const times = obj(root.times, 'times');
-  const tips = obj(root.tips, 'tips');
   const source = obj(root.source, 'source');
   const sourceKind = source.kind ?? null;
   if (sourceKind !== null && !['person', 'web', 'book', 'other'].includes(sourceKind as string)) {
@@ -197,11 +197,11 @@ export function validateRecipe(input: unknown): ValidationResult {
     notes: arr(root.notes, 'notes', LIMITS.listItems)
       .map((n, i) => str(n, `notes[${i}]`, LIMITS.longText))
       .filter((n): n is string => n !== null),
-    tips: {
-      makeAhead: str(tips.makeAhead, 'tips.makeAhead', LIMITS.longText),
-      storage: str(tips.storage, 'tips.storage', LIMITS.longText),
-      serving: str(tips.serving, 'tips.serving', LIMITS.longText),
-    },
+    tips: Array.isArray(root.tips)
+      ? arr(root.tips, 'tips', LIMITS.listItems)
+          .map((tip, i) => str(tip, `tips[${i}]`, LIMITS.longText))
+          .filter((tip): tip is string => tip !== null)
+      : legacyTips(root.tips),
     gaps: arr(root.gaps, 'gaps', LIMITS.listItems)
       .map((g, i) => str(g, `gaps[${i}]`, LIMITS.shortText))
       .filter((g): g is string => g !== null),
@@ -217,6 +217,16 @@ export function validateRecipe(input: unknown): ValidationResult {
 
   if (JSON.stringify(recipe).length > LIMITS.totalBytes) errors.push('recipe is too large');
   return errors.length ? { ok: false, errors } : { ok: true, recipe };
+}
+
+/**
+ * Versions saved before tips became a list held { makeAhead, storage, serving }. They are read
+ * as a list of the same texts, so nothing is lost and old versions still show and restore.
+ */
+function legacyTips(value: unknown): string[] {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return [];
+  const o = value as Record<string, unknown>;
+  return [o.makeAhead, o.storage, o.serving].filter((v): v is string => typeof v === 'string' && v.trim() !== '').map((v) => v.trim());
 }
 
 // ─── Formatting ───────────────────────────────────────────────────────────────
@@ -284,9 +294,8 @@ export interface TextLabels {
   equipment: string;
   yield: string;
   time: string;
-  makeAhead: string;
-  storage: string;
-  serving: string;
+  tips: string;
+  gaps: string;
   source: string;
 }
 
@@ -347,14 +356,17 @@ export function recipeToText(recipe: Recipe, labels: TextLabels, words: Duration
       group.steps.forEach((step, i) => lines.push(multiline(`${i + 1}. `, step.text)));
     }
   }
-  const tips: string[] = [];
-  if (recipe.tips.makeAhead) tips.push(multiline(`${labels.makeAhead}: `, recipe.tips.makeAhead));
-  if (recipe.tips.storage) tips.push(multiline(`${labels.storage}: `, recipe.tips.storage));
-  if (recipe.tips.serving) tips.push(multiline(`${labels.serving}: `, recipe.tips.serving));
-  if (recipe.notes.length || tips.length) {
+  if (recipe.notes.length) {
     lines.push('', `## ${labels.notes}`);
     for (const note of recipe.notes) lines.push(multiline('- ', note));
-    lines.push(...tips);
+  }
+  if (recipe.tips.length) {
+    lines.push('', `## ${labels.tips}`);
+    for (const tip of recipe.tips) lines.push(multiline('- ', tip));
+  }
+  if (recipe.gaps.length) {
+    lines.push('', `## ${labels.gaps}`);
+    for (const gap of recipe.gaps) lines.push(`- ${gap}`);
   }
   if (recipe.source.label || recipe.source.url) {
     lines.push('', `${labels.source}: ${[recipe.source.label, recipe.source.url].filter(Boolean).join(' – ')}`);
@@ -423,9 +435,10 @@ export function parseRecipeText(text: string, previous: Recipe, labels: TextLabe
     ingredientGroups: [],
     stepGroups: [],
     notes: [],
-    tips: { makeAhead: null, storage: null, serving: null },
+    tips: [],
+    gaps: [],
   };
-  let section: 'head' | 'ingredients' | 'steps' | 'notes' | 'other' = 'head';
+  let section: 'head' | 'ingredients' | 'steps' | 'notes' | 'tips' | 'gaps' | 'other' = 'head';
   const description: string[] = [];
   /** Where an indented continuation line goes: appended to the value last written. */
   let continueWith: ((line: string) => void) | null = null;
@@ -457,7 +470,11 @@ export function parseRecipeText(text: string, previous: Recipe, labels: TextLabe
             ? 'steps'
             : heading === labels.notes.toLowerCase()
               ? 'notes'
-              : 'other';
+              : heading === labels.tips.toLowerCase()
+                ? 'tips'
+                : heading === labels.gaps.toLowerCase()
+                  ? 'gaps'
+                  : 'other';
       continue;
     }
     if (line.startsWith('### ')) {
@@ -522,19 +539,13 @@ export function parseRecipeText(text: string, previous: Recipe, labels: TextLabe
         group.steps[index] = { ...group.steps[index]!, text: `${group.steps[index]!.text}\n${more}` };
         settle();
       };
-    } else if (section === 'notes') {
-      const mk = prefix(line, labels.makeAhead);
-      const st = prefix(line, labels.storage);
-      const sv = prefix(line, labels.serving);
-      const tip = mk !== null ? 'makeAhead' : st !== null ? 'storage' : sv !== null ? 'serving' : null;
-      if (tip) {
-        recipe.tips[tip] = (mk ?? st ?? sv) || null;
-        continueWith = (more) => (recipe.tips[tip] = `${recipe.tips[tip] ?? ''}\n${more}`);
-      } else {
-        recipe.notes.push(line.replace(/^[-•*]\s*/, ''));
-        const index = recipe.notes.length - 1;
-        continueWith = (more) => (recipe.notes[index] = `${recipe.notes[index]}\n${more}`);
-      }
+    } else if (section === 'notes' || section === 'tips') {
+      const list = section === 'notes' ? recipe.notes : recipe.tips;
+      list.push(line.replace(/^[-•*]\s*/, ''));
+      const index = list.length - 1;
+      continueWith = (more) => (list[index] = `${list[index]}\n${more}`);
+    } else if (section === 'gaps') {
+      recipe.gaps.push(line.replace(/^[-•*]\s*/, ''));
     } else {
       // A section the parser does not know: keep its lines as notes rather than lose them.
       recipe.notes.push(otherHeading ? `${otherHeading}: ${line}` : line);
@@ -543,6 +554,7 @@ export function parseRecipeText(text: string, previous: Recipe, labels: TextLabe
   recipe.description = description.join('\n').trim() || null;
   const trimEnd = (s: string) => s.replace(/\s+$/, '');
   recipe.notes = recipe.notes.map(trimEnd);
+  recipe.tips = recipe.tips.map(trimEnd);
   for (const g of recipe.stepGroups) g.steps = g.steps.map((s) => (s.text === trimEnd(s.text) ? s : { ...s, text: trimEnd(s.text) }));
   if (!yieldSeen) recipe.yield = [];
   if (!timeSeen) recipe.times = { active: null, waiting: [], note: null };
@@ -555,7 +567,7 @@ export function searchFields(recipe: Recipe): { ingredients: string; steps: stri
   return {
     ingredients: recipe.ingredientGroups.flatMap((g) => [g.name ?? '', ...g.items.map((i) => `${i.name} ${i.note ?? ''}`)]).join(' '),
     steps: recipe.stepGroups.flatMap((g) => [g.name ?? '', ...g.steps.map((s) => s.text)]).join(' '),
-    notes: [recipe.description ?? '', ...recipe.notes, recipe.tips.makeAhead ?? '', recipe.tips.storage ?? '', recipe.tips.serving ?? '', recipe.source.label ?? '']
+    notes: [recipe.description ?? '', ...recipe.notes, ...recipe.tips, recipe.source.label ?? '']
       .join(' ')
       .trim(),
   };
@@ -604,7 +616,7 @@ export function emptyRecipe(title = ''): Recipe {
     ingredientGroups: [],
     stepGroups: [],
     notes: [],
-    tips: { makeAhead: null, storage: null, serving: null },
+    tips: [],
     gaps: [],
     source: { kind: null, label: null, url: null },
   };

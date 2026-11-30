@@ -61,7 +61,10 @@ export async function readVersion(db: D1Database, recipeId: string, version: num
     .bind(recipeId, version)
     .first<{ data: string }>();
   if (!row) throw new ApiError(404, 'NOT_FOUND');
-  return JSON.parse(row.data) as Recipe;
+  // Normalised on read, so versions saved in an older shape (tips as an object) read as today's.
+  const data: unknown = JSON.parse(row.data);
+  const checked = validateRecipe(data);
+  return checked.ok ? checked.recipe : (data as Recipe);
 }
 
 export async function recipeTags(db: D1Database, recipeId: string): Promise<string[]> {

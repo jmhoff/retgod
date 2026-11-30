@@ -16,22 +16,6 @@
       "text": "Note",
       "context": "Recipe view label: note"
     },
-    "tips": {
-      "text": "Gode råd",
-      "context": "Recipe view label: tips"
-    },
-    "makeAhead": {
-      "text": "Kan laves i forvejen",
-      "context": "Recipe view label: makeAhead"
-    },
-    "storage": {
-      "text": "Opbevaring",
-      "context": "Recipe view label: storage"
-    },
-    "serving": {
-      "text": "Servering",
-      "context": "Recipe view label: serving"
-    },
     "gaps": {
       "text": "Det står der ikke",
       "context": "Recipe view label: gaps"
@@ -51,6 +35,10 @@
     "source": {
       "text": "Kilde",
       "context": "Recipe view label: source"
+    },
+    "tip": {
+      "text": "Tip",
+      "context": "Label on a tip card at the bottom of a shared recipe"
     }
   },
   "durations": {

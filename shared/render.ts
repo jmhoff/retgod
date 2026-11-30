@@ -8,11 +8,10 @@ export interface RenderLabels {
   steps: string;
   notes: string;
   note: string;
-  tips: string;
-  makeAhead: string;
-  storage: string;
-  serving: string;
+  tip: string;
   gaps: string;
+  /** Text of the per-item "remove" button on gaps; only the app passes it (not the share page). */
+  removeGap?: string;
   equipment: string;
   approx: string;
   doneWhen: string;
@@ -60,8 +59,12 @@ export function renderRecipeBody(recipe: Recipe, labels: RenderLabels): string {
   if (recipe.description) out.push(`<div class="recipe-description">${paragraphs(recipe.description)}</div>`);
 
   if (recipe.gaps.length) {
+    const remove = (i: number) =>
+      labels.removeGap ? ` <button class="gap-remove" type="button" data-gap-index="${i}">${esc(labels.removeGap)}</button>` : '';
     out.push(
-      `<div class="gaps" role="note"><p class="gaps-label">${esc(labels.gaps)}</p><ul>${recipe.gaps.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></div>`,
+      `<div class="gaps" role="note"><p class="gaps-label">${esc(labels.gaps)}</p><ul>${recipe.gaps
+        .map((g, i) => `<li><span>${esc(g)}</span>${remove(i)}</li>`)
+        .join('')}</ul></div>`,
     );
   }
   for (const note of recipe.notes) {
@@ -110,19 +113,9 @@ export function renderRecipeBody(recipe: Recipe, labels: RenderLabels): string {
     out.push(`<section class="recipe-section"><h2>${esc(labels.steps)}</h2>${groups}</section>`);
   }
 
-  const tips = (
-    [
-      [labels.makeAhead, recipe.tips.makeAhead],
-      [labels.storage, recipe.tips.storage],
-      [labels.serving, recipe.tips.serving],
-    ] as const
-  ).filter(([, v]) => v);
-  if (tips.length) {
-    out.push(
-      `<section class="recipe-section"><h2>${esc(labels.tips)}</h2><dl class="tips">${tips
-        .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v!)}</dd>`)
-        .join('')}</dl></section>`,
-    );
+  // Tips at the bottom, as cards like the notes.
+  for (const tip of recipe.tips) {
+    out.push(`<div class="note-card tip-card"><p class="note-label">${esc(labels.tip)}</p>${paragraphs(tip)}</div>`);
   }
 
   if (recipe.source.label || recipe.source.url) {

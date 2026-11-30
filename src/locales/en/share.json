@@ -16,22 +16,6 @@
       "text": "Note",
       "context": "Recipe view label: note"
     },
-    "tips": {
-      "text": "Tips",
-      "context": "Recipe view label: tips"
-    },
-    "makeAhead": {
-      "text": "Make ahead",
-      "context": "Recipe view label: makeAhead"
-    },
-    "storage": {
-      "text": "Storage",
-      "context": "Recipe view label: storage"
-    },
-    "serving": {
-      "text": "Serving",
-      "context": "Recipe view label: serving"
-    },
     "gaps": {
       "text": "Not in the recipe",
       "context": "Recipe view label: gaps"
@@ -51,6 +35,10 @@
     "source": {
       "text": "Source",
       "context": "Recipe view label: source"
+    },
+    "tip": {
+      "text": "Tip",
+      "context": "Label on a tip card at the bottom of a shared recipe"
     }
   },
   "durations": {

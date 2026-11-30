@@ -143,19 +143,7 @@
     },
     "tips": {
       "text": "Tips",
-      "context": "Recipe label \"tips\" (view, editor headings and lines – keep it short, no colon)"
-    },
-    "makeAhead": {
-      "text": "Make ahead",
-      "context": "Recipe label \"makeAhead\" (view, editor headings and lines – keep it short, no colon)"
-    },
-    "storage": {
-      "text": "Storage",
-      "context": "Recipe label \"storage\" (view, editor headings and lines – keep it short, no colon)"
-    },
-    "serving": {
-      "text": "Serving",
-      "context": "Recipe label \"serving\" (view, editor headings and lines – keep it short, no colon)"
+      "context": "Recipe label \"tips\": heading of the tips section in the text editor (keep it short, no colon)"
     },
     "gaps": {
       "text": "Not in the recipe",
@@ -184,6 +172,10 @@
     "time": {
       "text": "Time",
       "context": "Recipe label \"time\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "tip": {
+      "text": "Tip",
+      "context": "Label on a tip card at the bottom of a recipe"
     }
   },
   "durations": {
@@ -229,5 +221,13 @@
     "variables": {
       "date": "Date"
     }
+  },
+  "removeGap": {
+    "text": "Remove",
+    "context": "Small button next to an item under \"Det står der ikke\": removes it (saved as a new version)"
+  },
+  "gapRemoved": {
+    "text": "The item has been removed",
+    "context": "Toast after removing an item from \"Det står der ikke\""
   }
 }

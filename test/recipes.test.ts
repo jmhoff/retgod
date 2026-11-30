@@ -330,3 +330,17 @@ describe('import from photos (AI faked)', () => {
     expect((await owner.call('POST', `/api/collections/${collectionId}/import-photo`, photoForm(JPEG), { 'X-Requested-With': '' })).status).toBe(403);
   });
 });
+
+describe('older saved versions', () => {
+  it('reads a version saved with tips as an object, and restores it in the new shape', async () => {
+    const { owner, collectionId } = await family();
+    const id = await create(owner, collectionId);
+    const legacy = { ...brownies(), tips: { makeAhead: 'Kan laves dagen før.', storage: null, serving: 'Server med is.' } };
+    await app.env.DB.prepare('UPDATE recipe_versions SET data = ? WHERE recipe_id = ? AND version = 1').bind(JSON.stringify(legacy), id).run();
+    const got = await owner.call('GET', `/api/recipes/${id}`);
+    expect(got.data!.recipe.tips).toEqual(['Kan laves dagen før.', 'Server med is.']);
+    await owner.call('PUT', `/api/recipes/${id}`, { recipe: { ...got.data!.recipe, title: 'Ny' }, base_version: 1, kind: 'manual' });
+    expect((await owner.call('POST', `/api/recipes/${id}/restore`, { version: 1, base_version: 2 })).status).toBe(200);
+    expect((await owner.call('GET', `/api/recipes/${id}`)).data!.recipe.tips).toEqual(['Kan laves dagen før.', 'Server med is.']);
+  });
+});

@@ -9,11 +9,10 @@ import { brownies } from './fixtures.ts';
 const words = { minute: (n: number) => `${n} min`, hour: (n: number) => `${n} t`, day: (n: number) => `${n} døgn` };
 const textLabels: TextLabels = {
   ingredients: 'Ingredienser', steps: 'Sådan gør du', notes: 'Noter', equipment: 'Udstyr', yield: 'Giver',
-  time: 'Tid', makeAhead: 'Kan laves i forvejen', storage: 'Opbevaring', serving: 'Servering', source: 'Kilde',
+  time: 'Tid', tips: 'Tips', gaps: 'Det står der ikke', source: 'Kilde',
 };
 const renderLabels: RenderLabels = {
-  ingredients: 'Ingredienser', steps: 'Sådan gør du', notes: 'Noter', note: 'Note', tips: 'Gode råd', makeAhead: 'Forvejen',
-  storage: 'Opbevaring', serving: 'Servering', gaps: 'Det står der ikke', equipment: 'Udstyr', approx: 'ca.', doneWhen: 'Færdig når',
+  ingredients: 'Ingredienser', steps: 'Sådan gør du', notes: 'Noter', note: 'Note', tip: 'Tip', gaps: 'Det står der ikke', equipment: 'Udstyr', approx: 'ca.', doneWhen: 'Færdig når',
   source: 'Kilde', words,
 };
 
@@ -108,7 +107,8 @@ describe('editor round trip with multi-line text', () => {
       ...brownies(),
       description: 'Første afsnit.\n\nAndet afsnit.',
       notes: ['Ja – ristede hasselnødder.\n\nRist dem først.', 'Kort note'],
-      tips: { makeAhead: null, storage: 'På køl.\nEller i fryseren.', serving: null },
+      tips: ['På køl.\nEller i fryseren.', 'Server med is.'],
+      gaps: ['Ovntemperaturen er ikke angivet'],
     };
     recipe.stepGroups[0]!.steps[1] = { ...recipe.stepGroups[0]!.steps[1]!, text: 'Bag kagen.\nTjek efter 30 min.' };
     const back = parseRecipeText(recipeToText(recipe, textLabels, words), recipe, textLabels, words);
@@ -160,5 +160,32 @@ describe('scaled small amounts', () => {
           .ingredientGroups[0]!.items[0]!,
       );
     expect([tsp(0.5, 0.75), tsp(0.5, 1.25), tsp(0.5, 0.25), tsp(0.25, 0.25), tsp(1, 1.5)]).toEqual(['½ tsk.', '¾ tsk.', '¼ tsk.', '⅛ tsk.', '1½ tsk.']);
+  });
+});
+
+describe('tips and gaps', () => {
+  it('reads old versions with tips as an object as a list', () => {
+    const old = { ...brownies(), tips: { makeAhead: 'Dagen før', storage: null, serving: 'Med is' } };
+    const result = validateRecipe(old);
+    expect(result.ok && result.recipe.tips).toEqual(['Dagen før', 'Med is']);
+  });
+
+  it('edits gaps and tips in the text form', () => {
+    const recipe = { ...brownies(), gaps: ['Mængden af smør er ikke angivet', 'Bagetiden mangler'], tips: ['Kan fryses.'] };
+    const text = recipeToText(recipe, textLabels, words);
+    expect(text).toContain('## Det står der ikke\n- Mængden af smør er ikke angivet');
+    const back = parseRecipeText(text.replace('- Bagetiden mangler\n', '').replace(/- Bagetiden mangler$/, ''), recipe, textLabels, words);
+    expect(back.gaps).toEqual(['Mængden af smør er ikke angivet']);
+    expect(back.tips).toEqual(['Kan fryses.']);
+  });
+
+  it('renders tips as cards at the bottom, and gap remove buttons only when asked', () => {
+    const recipe = { ...brownies(), gaps: ['<x>'], tips: ['Server lun.'] };
+    const html = renderRecipeBody(recipe, renderLabels);
+    expect(html).not.toContain('gap-remove');
+    expect(html.indexOf('tip-card')).toBeGreaterThan(html.indexOf('steps'));
+    const withButtons = renderRecipeBody(recipe, { ...renderLabels, removeGap: 'Fjern' });
+    expect(withButtons).toContain('<button class="gap-remove" type="button" data-gap-index="0">Fjern</button>');
+    expect(withButtons).toContain('&lt;x&gt;');
   });
 });

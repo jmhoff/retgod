@@ -572,8 +572,24 @@ function bindMenu(): void {
   });
 }
 
+/** "Fjern" next to an item under "Det står der ikke": saved as a new version, like any change. */
+function bindGapRemoval(): void {
+  $('recipe-body').addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('.gap-remove');
+    if (!button || !current) return;
+    const index = Number(button.dataset.gapIndex);
+    const data = current;
+    if (!Number.isInteger(index) || index < 0 || index >= data.recipe.gaps.length) return;
+    const recipe = { ...data.recipe, gaps: data.recipe.gaps.filter((_, i) => i !== index) };
+    void whileBusy(button, async () => {
+      if (await saveVersion(recipe, data.version, 'manual', null)) showToast(t('recipe.gapRemoved'));
+    });
+  });
+}
+
 export function bindRecipe(): void {
   bindCook();
+  bindGapRemoval();
   $('btn-scale-up').addEventListener('click', () => stepScale(1));
   $('btn-scale-down').addEventListener('click', () => stepScale(-1));
   $('btn-scale-reset').addEventListener('click', () => {

@@ -557,6 +557,22 @@ textarea { min-height: 12rem; resize: vertical; line-height: 1.5; }
 .recipe-description { display: flex; flex-direction: column; gap: var(--space-2); }
 .gaps { padding: var(--space-3) var(--space-4); border: 1.5px dashed var(--color-accent-text); border-radius: var(--radius-md); }
 .gaps ul { margin: var(--space-1) 0 0; padding-left: 1.2em; }
+.gaps li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.gap-remove {
+  flex: none;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-2);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-accent-text);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
 .gaps-label, .note-label { margin: 0; font-size: var(--text-sm); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-accent-text); }
 .note-card {
   display: flex;
@@ -599,9 +615,6 @@ textarea { min-height: 12rem; resize: vertical; line-height: 1.5; }
   border-radius: var(--radius-pill);
 }
 .step-meta { margin-top: var(--space-1) !important; font-size: var(--text-sm); color: var(--color-text-muted); }
-.tips { margin: 0; }
-.tips dt { font-weight: 700; }
-.tips dd { margin: 0 0 var(--space-3); }
 .equipment, .recipe-source { color: var(--color-text-muted); }
 
 .answer-card {
@@ -769,3 +782,6 @@ dialog.cook::backdrop { background: var(--color-bg); }
   background: var(--color-bg);
 }
 .cook-nav-btn { min-height: 64px; font-size: var(--text-lg); }
+
+/* Tips: like notes, on the plain surface so the two can be told apart. */
+.tip-card { background: var(--color-surface); }

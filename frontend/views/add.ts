@@ -107,6 +107,15 @@ async function save(recipe: Recipe, tags: string[], source: Proposal['source'] |
 }
 
 export function bindAdd(): void {
+  // In the preview, "Fjern" on an item under "Det står der ikke" only changes the proposal.
+  $('preview-body').addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('.gap-remove');
+    if (!button || !proposal) return;
+    const index = Number(button.dataset.gapIndex);
+    proposal = { ...proposal, recipe: { ...proposal.recipe, gaps: proposal.recipe.gaps.filter((_, i) => i !== index) } };
+    renderPreview();
+  });
+
   $('tab-text').addEventListener('click', () => setMode('text'));
   $('tab-url').addEventListener('click', () => setMode('url'));
   $('tab-photo').addEventListener('click', () => setMode('photo'));
