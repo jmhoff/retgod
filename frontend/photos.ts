@@ -25,6 +25,21 @@ async function encode(bitmap: ImageBitmap, maxSide: number): Promise<{ blob: Blo
 /** Thrown when the browser cannot read the picked file as an image. */
 export class UnreadableImageError extends Error {}
 
+/** A picked picture, resized for the AI to read (long side 2048 px keeps small print legible). */
+export async function prepareForImport(file: File): Promise<Blob> {
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  } catch {
+    throw new UnreadableImageError(file.name);
+  }
+  try {
+    return (await encode(bitmap, SIZES.large)).blob;
+  } finally {
+    bitmap.close();
+  }
+}
+
 export async function uploadPhoto(recipeId: string, file: File): Promise<void> {
   let bitmap: ImageBitmap;
   try {

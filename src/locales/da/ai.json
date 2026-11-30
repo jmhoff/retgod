@@ -21,6 +21,14 @@
       "variables": {
         "errors": "List of validation errors"
       }
+    },
+    "fromPhoto": {
+      "text": "Opskriften står på billedet eller billederne (fx en side fra en kogebog, et håndskrevet kort eller en udskrift). Billederne er sider af den samme opskrift i rækkefølge.\n\nGør sådan:\n1. Skriv først hele teksten af ordret i \"transcript\": bevar linjeskift og stavemåde, tag håndskrevne noter i marginen med, og skriv dem som [note: …]. Kan et ord eller et tal ikke læses, så skriv [ulæseligt] – gæt ikke.\n2. Byg derefter opskriften ud fra din afskrift efter reglerne ovenfor. Ulæselige mængder eller trin er huller: lad feltet være null, og skriv det i \"gaps\".\n\nSvar KUN med JSON:\n{ \"transcript\": \"…\", \"recipe\": <opskrift>, \"tags\": […], \"suggestions\": […] }",
+      "context": "Extra system rules when the recipe comes from photos: transcribe word for word first, then structure. Keep the JSON shape."
+    },
+    "photoPrompt": {
+      "text": "Her er billederne af opskriften.",
+      "context": "User message sent with the photos"
     }
   },
   "prompt": {

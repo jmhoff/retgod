@@ -277,3 +277,56 @@ describe('search index and safety details', () => {
     expect(res.status).toBe(403);
   });
 });
+
+describe('import from photos (AI faked)', () => {
+  const photoForm = (...images: Uint8Array[]) => {
+    const form = new FormData();
+    for (const image of images) form.append('images', new Blob([image.slice().buffer as ArrayBuffer]), 'side.jpg');
+    return form;
+  };
+
+  it('reads the photos, keeps them and the transcript with the saved recipe, and deletes them with it', async () => {
+    const { owner, member, collectionId } = await family();
+    const calls: AiCall[] = [];
+    const transcript = 'Mormors boller\n500 g mel\n[note: brug lunkent vand]';
+    app.env.AI = fakeAi(
+      { candidates: [{ content: { parts: [{ text: JSON.stringify({ transcript, recipe: brownies(), tags: ['Bagværk'], suggestions: [] }) }] } }] },
+      calls,
+    );
+    const res = await owner.call('POST', `/api/collections/${collectionId}/import-photo`, photoForm(JPEG, WEBP));
+    expect(res.status).toBe(200);
+    expect(res.data!.source).toMatchObject({ kind: 'photo', text: transcript, image_count: 2 });
+    const parts = (calls[0]!.input.contents as { parts: Record<string, unknown>[] }[])[0]!.parts;
+    expect(parts.slice(0, 2).map((p) => (p.inlineData as { mimeType: string }).mimeType)).toEqual(['image/jpeg', 'image/webp']);
+    expect(JSON.stringify(calls[0]!.input.systemInstruction)).toContain('transcript');
+
+    // Someone else cannot attach those photos to a recipe of theirs.
+    const stolen = await member.call('POST', `/api/collections/${collectionId}/recipes`, { recipe: res.data!.recipe, source: res.data!.source });
+    expect(stolen.status).toBe(400);
+
+    const saved = await owner.call('POST', `/api/collections/${collectionId}/recipes`, { recipe: res.data!.recipe, tags: res.data!.tags, source: res.data!.source });
+    const id = saved.data!.id as string;
+    expect((await owner.call('GET', `/api/recipes/${id}/source`)).data).toMatchObject({ kind: 'photo', raw_text: transcript, image_count: 2 });
+    const image = await member.call('GET', `/api/recipes/${id}/source/images/1`);
+    expect(image.status).toBe(200);
+    expect(image.headers.get('Content-Type')).toBe('image/webp');
+    expect((await member.call('GET', `/api/recipes/${id}/source/images/2`)).status).toBe(404);
+    expect((await client(app).call('GET', `/api/recipes/${id}/source/images/0`)).status).toBe(401);
+    expect(await app.env.PHOTOS.head(`pending/${res.data!.source.upload_id}/0`)).toBeNull();
+
+    // The upload can be used once.
+    expect((await owner.call('POST', `/api/collections/${collectionId}/recipes`, { recipe: res.data!.recipe, source: res.data!.source })).status).toBe(400);
+
+    expect((await owner.call('DELETE', `/api/recipes/${id}`)).status).toBe(200);
+    expect(await app.env.PHOTOS.head(`sources/${id}/0`)).toBeNull();
+    expect(await app.env.PHOTOS.head(`sources/${id}/1`)).toBeNull();
+  });
+
+  it('refuses non-images, too many photos and uploads without the header', async () => {
+    const { owner, collectionId } = await family();
+    app.env.AI = fakeAi({});
+    expect((await owner.call('POST', `/api/collections/${collectionId}/import-photo`, photoForm(new TextEncoder().encode('<svg/>')))).data!.error.code).toBe('INVALID_PHOTO');
+    expect((await owner.call('POST', `/api/collections/${collectionId}/import-photo`, photoForm(JPEG, JPEG, JPEG, JPEG, JPEG))).data!.error.code).toBe('INVALID_PHOTO');
+    expect((await owner.call('POST', `/api/collections/${collectionId}/import-photo`, photoForm(JPEG), { 'X-Requested-With': '' })).status).toBe(403);
+  });
+});

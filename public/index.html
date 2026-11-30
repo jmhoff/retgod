@@ -132,7 +132,7 @@
         <div class="segmented" role="tablist" data-i18n-aria-label="add.sourceLabel">
           <button id="tab-text" class="segment" role="tab" type="button" aria-selected="true" aria-controls="panel-text" data-i18n="add.tabText"></button>
           <button id="tab-url" class="segment" role="tab" type="button" aria-selected="false" aria-controls="panel-url" data-i18n="add.tabUrl"></button>
-          <button class="segment" role="tab" type="button" aria-selected="false" disabled data-i18n="add.tabPhoto"></button>
+          <button id="tab-photo" class="segment" role="tab" type="button" aria-selected="false" aria-controls="panel-photo" data-i18n="add.tabPhoto"></button>
         </div>
         <label id="panel-text" class="field" role="tabpanel">
           <span class="visually-hidden" data-i18n="add.textLabel"></span>
@@ -142,6 +142,15 @@
           <span class="field-label" data-i18n="add.urlLabel"></span>
           <input id="import-url" type="url" inputmode="url" autocomplete="off" data-i18n-placeholder="add.urlPlaceholder">
         </label>
+        <div id="panel-photo" class="stack" role="tabpanel" hidden>
+          <ul id="import-photo-list" class="photo-grid"></ul>
+          <label class="btn btn-secondary btn-wide">
+            <span class="icon" data-icon="camera"></span>
+            <span data-i18n="add.photoPick"></span>
+            <input id="import-photo-input" class="visually-hidden" type="file" accept="image/*" multiple>
+          </label>
+          <p class="hint" data-i18n="add.photoHint"></p>
+        </div>
         <p class="reassure"><span class="icon" data-icon="shield"></span><span data-i18n="add.reassure"></span></p>
         <p id="add-error" class="form-error" role="alert"></p>
         <button id="btn-import" class="btn btn-primary btn-wide" type="button" data-i18n="add.read"></button>
@@ -156,6 +165,10 @@
           <p class="note-label" data-i18n="add.suggestions"></p>
           <ul id="add-suggestion-list"></ul>
         </div>
+        <details id="preview-transcript" class="transcript" hidden>
+          <summary data-i18n="add.transcript"></summary>
+          <pre id="preview-transcript-text" class="source-text"></pre>
+        </details>
         <article class="preview-card">
           <h2 id="preview-title" class="recipe-title"></h2>
           <div id="preview-body" class="recipe-body"></div>
@@ -409,6 +422,7 @@
       <button class="icon-btn" type="button" data-close data-i18n-aria-label="common.close"><span class="icon" data-icon="close"></span></button>
     </div>
     <p id="source-meta" class="hint"></p>
+    <div id="source-images" class="source-images"></div>
     <pre id="source-text" class="source-text"></pre>
   </dialog>
 

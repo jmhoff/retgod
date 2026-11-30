@@ -21,6 +21,14 @@
       "variables": {
         "errors": "List of validation errors"
       }
+    },
+    "fromPhoto": {
+      "text": "The recipe is in the photo or photos (e.g. a cookbook page, a handwritten card or a printout). The photos are pages of the same recipe, in order.\n\nDo this:\n1. First write out all the text word for word in \"transcript\": keep line breaks and spelling, include handwritten notes in the margin as [note: …]. If a word or number cannot be read, write [illegible] – do not guess.\n2. Then build the recipe from your transcript following the rules above. Illegible amounts or steps are gaps: leave the field null and list them in \"gaps\".\n\nAnswer ONLY with JSON:\n{ \"transcript\": \"…\", \"recipe\": <recipe>, \"tags\": […], \"suggestions\": […] }",
+      "context": "Extra system rules when the recipe comes from photos: transcribe word for word first, then structure. Keep the JSON shape."
+    },
+    "photoPrompt": {
+      "text": "Here are the photos of the recipe.",
+      "context": "User message sent with the photos"
     }
   },
   "prompt": {

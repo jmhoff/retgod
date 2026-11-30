@@ -493,14 +493,28 @@ function bindMenu(): void {
     const data = current;
     closeDialog('dlg-recipe-menu');
     $('source-text').textContent = '';
+    $('source-images').replaceChildren();
     $('source-meta').textContent = data.has_source ? '' : t('recipe.noSource');
     openDialog('dlg-source');
     if (!data.has_source) return;
-    void api<{ kind: string; url: string | null; raw_text: string; created_at: string }>('GET', `/api/recipes/${data.id}/source`)
+    void api<{ kind: string; url: string | null; raw_text: string; image_count: number; created_at: string }>('GET', `/api/recipes/${data.id}/source`)
       .then((source) => {
-        $('source-meta').textContent = source.url
-          ? t('recipe.sourceFromUrl', { url: source.url, date: formatDate(source.created_at) })
-          : t('recipe.sourceFromText', { date: formatDate(source.created_at) });
+        const date = formatDate(source.created_at);
+        $('source-meta').textContent =
+          source.kind === 'photo'
+            ? t('recipe.sourceFromPhoto', { date })
+            : source.url
+              ? t('recipe.sourceFromUrl', { url: source.url, date })
+              : t('recipe.sourceFromText', { date });
+        $('source-images').replaceChildren(
+          ...Array.from({ length: source.image_count }, (_, i) => {
+            const img = el('img', 'source-image');
+            img.src = `/api/recipes/${data.id}/source/images/${i}`;
+            img.alt = t('add.photoAlt', { n: i + 1 });
+            img.loading = 'lazy';
+            return img;
+          }),
+        );
         $('source-text').textContent = source.raw_text;
       })
       .catch((error: unknown) => showToast(errorMessage(error), 'error'));

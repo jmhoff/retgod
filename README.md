@@ -49,6 +49,9 @@ Gøres én gang, med en konto der må redigere Workers, D1, KV, R2 og DNS.
 
 3. **Fotos skal forblive private.** Slå hverken *Public access*, `r2.dev`-domænet eller et eget
    domæne til på de to buckets. Kun Worker'en læser dem gennem sin binding.
+   Tilføj en *Object lifecycle rule* på begge buckets: slet objekter med præfikset `pending/` efter
+   1 dag. Der ligger billeder fra en foto-import, indtil opskriften gemmes; bliver den aldrig gemt,
+   rydder reglen op.
 
 4. **AI:** Gemini kaldes gennem Cloudflares AI-binding (`"ai"` i `wrangler.jsonc`, via AI Gateway),
    som i the-lads. Afregning sker hos Cloudflare, så der skal ingen `GEMINI_API_KEY` sættes.

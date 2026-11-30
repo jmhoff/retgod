@@ -222,5 +222,12 @@
         "n": "Number"
       }
     }
+  },
+  "sourceFromPhoto": {
+    "text": "Læst fra billeder den {date}. Billederne og afskriften gemmes ved opskriften.",
+    "context": "Meta line in the original-text sheet for a photo import",
+    "variables": {
+      "date": "Date"
+    }
   }
 }

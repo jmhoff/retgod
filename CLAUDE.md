@@ -16,7 +16,9 @@ when a decision changes.
 - `src/services/recipes.ts` — recipes as versions (whole recipe JSON per version, newest shown), tags,
   the FTS5 index (`recipes_fts`, rowid = `recipes.rowid`, updated by the app on every save) and deletion
   (photo files in R2 too). `src/import/` — fetch (Browser Rendering fallback), clean-up without AI,
-  structuring with Gemini (validate, retry once). `src/routes/share.ts` — `/d/<token>` pages.
+  structuring with Gemini (validate, retry once). Import from photos (`POST …/import-photo`, up to 4
+  pictures): Gemini transcribes word for word, then structures; the pictures wait in R2 `pending/<id>/`
+  (owner + collection in KV `upload:<id>`, 1 day) and move to `sources/<recipe id>/<n>` on save. `src/routes/share.ts` — `/d/<token>` pages.
 - `frontend/app.ts` (entry, routing `/`, `/ny`, `/opskrift/<id>`) + `frontend/views/*` → `public/app.js`
   (built by `build.mjs`, **gitignored**; never edit it).
 - `public/` — app shell (`index.html`, `app.css`). `public/fonts/` is copied from npm at build (gitignored).
@@ -33,8 +35,9 @@ when a decision changes.
 - Members see each other's names, never each other's email addresses.
 - Invite-only: existing users, the `OWNER_EMAIL` secret, or someone holding a valid invitation link.
   The owner gets the first collection ("Familien") on first login.
-- Every API write must come from our own Origin and send JSON (`src/index.ts`, `readJson()`). The one
-  exception is the photo upload (multipart), which instead requires `X-Requested-With: retgod`.
+- Every API write must come from our own Origin and send JSON (`src/index.ts`, `readJson()`). The
+  exceptions are the multipart uploads (photos, import from photos), which instead require
+  `X-Requested-With: retgod` (`requireUploadHeaders()`).
 - Collection access: `requireRole()` in `src/services/collections.ts` — 404 for non-members (ids cannot be
   probed), 403 for members doing owner things. Owners rename and withdraw invitations; any member invites.
 - Local: `npm run dev` sets `OWNER_EMAIL=ejer@retgod.test`; with no EMAIL binding the code is printed to
@@ -79,7 +82,8 @@ and open PRs against `preview`.
   saw; a stale one is refused (`VERSION_CONFLICT`), never overwritten. The prompt field only proposes;
   saving happens when the user approves the diff.
 - **Deleting:** a recipe by its creator (or the owner once the creator has left); a collection by its owner.
-  Both delete the photo files in R2 and the search entries — keep that when adding data.
+  Both delete the photo files in R2 (dish photos and import source pictures) and the search entries —
+  keep that when adding data.
 - **AI test set:** after changing an AI prompt (`src/locales/*/ai.json`) or the model, run `npm run testset`
   (needs `wrangler login`) and commit `test/testset/results/`.
 - **CSP** allows only `'self'`: no inline scripts or styles, no CDNs. Self-host anything new.

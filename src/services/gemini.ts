@@ -12,6 +12,8 @@ export interface GeminiJsonRequest {
   /** System instruction (rules: keep the wording, invent nothing, …). */
   system?: string;
   prompt: string;
+  /** Images sent before the prompt (e.g. photos of a recipe), base64 without a data: prefix. */
+  images?: { mimeType: 'image/jpeg' | 'image/webp'; data: string }[];
   /** OpenAPI-style schema Gemini must answer in (generationConfig.responseSchema). */
   responseSchema?: Record<string, unknown>;
   temperature?: number;
@@ -80,7 +82,12 @@ export async function generateJson<T>(env: Env, req: GeminiJsonRequest): Promise
 
   const input = {
     ...(req.system ? { systemInstruction: { parts: [{ text: req.system }] } } : {}),
-    contents: [{ role: 'user', parts: [{ text: req.prompt }] }],
+    contents: [
+      {
+        role: 'user',
+        parts: [...(req.images ?? []).map((image) => ({ inlineData: { mimeType: image.mimeType, data: image.data } })), { text: req.prompt }],
+      },
+    ],
     generationConfig: {
       responseMimeType: 'application/json',
       ...(req.responseSchema ? { responseSchema: req.responseSchema } : {}),

@@ -676,3 +676,13 @@ dialog.sheet-tall { min-height: 70dvh; }
 .share-page .hero { max-width: 640px; margin: 0 auto; }
 .share-page .recipe-page { padding-bottom: var(--space-6); }
 .share-footer { margin-top: var(--space-6); font-size: var(--text-sm); }
+
+/* ─── Import from photos ──────────────────────────────────────────────────── */
+
+.photo-tile .btn-small { align-self: flex-start; }
+.transcript { padding: var(--space-3) var(--space-4); background: var(--color-surface); border-radius: var(--radius-md); }
+.transcript summary { min-height: var(--tap-min); display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.transcript .source-text { margin-top: var(--space-2); }
+.source-images { display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-4); }
+.source-images:empty { display: none; }
+.source-image { width: 100%; height: auto; border-radius: var(--radius-md); background: var(--color-surface); }

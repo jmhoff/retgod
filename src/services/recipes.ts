@@ -119,7 +119,7 @@ export async function createRecipe(
     userId: string;
     recipe: Recipe;
     tags: string[];
-    source: { kind: 'text' | 'url'; url: string | null; text: string } | null;
+    source: { kind: 'text' | 'url' | 'photo'; url: string | null; text: string } | null;
   },
 ): Promise<string> {
   const id = crypto.randomUUID();
@@ -183,15 +183,29 @@ export async function setTags(db: D1Database, row: RecipeRow, tags: string[]): P
   ]);
 }
 
-async function deletePhotoFiles(env: Env, photoIds: string[]): Promise<void> {
-  const keys = photoIds.flatMap((id) => [`photos/${id}/large`, `photos/${id}/thumb`]);
+async function deleteKeys(env: Env, keys: string[]): Promise<void> {
   for (let i = 0; i < keys.length; i += 1000) await env.PHOTOS.delete(keys.slice(i, i + 1000));
+}
+
+async function deletePhotoFiles(env: Env, photoIds: string[]): Promise<void> {
+  await deleteKeys(env, photoIds.flatMap((id) => [`photos/${id}/large`, `photos/${id}/thumb`]));
+}
+
+export const sourceImageKey = (recipeId: string, index: number) => `sources/${recipeId}/${index}`;
+
+/** The photos a recipe was imported from (sources/<recipe id>/<n>). */
+async function deleteSourceImages(env: Env, rows: { recipe_id: string; image_count: number }[]): Promise<void> {
+  await deleteKeys(env, rows.flatMap((r) => Array.from({ length: r.image_count }, (_, i) => sourceImageKey(r.recipe_id, i))));
 }
 
 /** Deletes a recipe: its photo files, its search entry and (by cascade) versions, tags, links. */
 export async function deleteRecipe(env: Env, row: RecipeRow): Promise<void> {
   const { results } = await env.DB.prepare('SELECT id FROM recipe_photos WHERE recipe_id = ?').bind(row.id).all<{ id: string }>();
   await deletePhotoFiles(env, results.map((r) => r.id));
+  const sources = await env.DB.prepare('SELECT recipe_id, image_count FROM recipe_sources WHERE recipe_id = ?')
+    .bind(row.id)
+    .all<{ recipe_id: string; image_count: number }>();
+  await deleteSourceImages(env, sources.results);
   await env.DB.batch([
     env.DB.prepare('DELETE FROM recipes_fts WHERE rowid = (SELECT rowid FROM recipes WHERE id = ?)').bind(row.id),
     env.DB.prepare('DELETE FROM recipes WHERE id = ?').bind(row.id),
@@ -207,6 +221,12 @@ export async function deleteCollection(env: Env, collectionId: string): Promise<
     .bind(collectionId)
     .all<{ id: string }>();
   await deletePhotoFiles(env, results.map((r) => r.id));
+  const sources = await env.DB.prepare(
+    'SELECT s.recipe_id, s.image_count FROM recipe_sources s JOIN recipes r ON r.id = s.recipe_id WHERE r.collection_id = ? AND s.image_count > 0',
+  )
+    .bind(collectionId)
+    .all<{ recipe_id: string; image_count: number }>();
+  await deleteSourceImages(env, sources.results);
   await env.DB.batch([
     env.DB.prepare('DELETE FROM recipes_fts WHERE rowid IN (SELECT rowid FROM recipes WHERE collection_id = ?)').bind(collectionId),
     env.DB.prepare('DELETE FROM collections WHERE id = ?').bind(collectionId),

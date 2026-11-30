@@ -11,7 +11,7 @@
     }
   },
   "intro": {
-    "text": "Sæt teksten ind, som den er – fra en mail, en note eller hovedet. Vi sorterer den i ingredienser og trin.",
+    "text": "Sæt teksten ind, som den er – fra en mail, en note eller hovedet – eller tag et foto af opskriften. Vi sorterer den i ingredienser og trin.",
     "context": "Intro on the add-recipe page"
   },
   "sourceLabel": {
@@ -27,8 +27,8 @@
     "context": "Tab: paste a web address"
   },
   "tabPhoto": {
-    "text": "Foto · snart",
-    "context": "Disabled tab: import from a photo comes later"
+    "text": "Foto",
+    "context": "Tab: import from photos of the recipe"
   },
   "textLabel": {
     "text": "Opskriftens tekst",
@@ -100,5 +100,40 @@
     "variables": {
       "title": "Recipe title"
     }
+  },
+  "photoPick": {
+    "text": "Tag et foto eller vælg billeder",
+    "context": "Button that opens the camera or photo library"
+  },
+  "photoHint": {
+    "text": "Op til 4 billeder af samme opskrift, fx begge sider af et kort. Hele teksten skal være med og skarp – håndskrift går også.",
+    "context": "Hint under the photo button"
+  },
+  "photoRemove": {
+    "text": "Fjern",
+    "context": "Button under a picked picture"
+  },
+  "photoAlt": {
+    "text": "Billede {n} af opskriften",
+    "context": "Alt text of a picked picture",
+    "variables": {
+      "n": "Number"
+    }
+  },
+  "needPhoto": {
+    "text": "Tag et foto eller vælg et billede først.",
+    "context": "Error when no picture is picked"
+  },
+  "tooManyPhotos": {
+    "text": "Højst 4 billeder pr. opskrift.",
+    "context": "Error when more than 4 pictures are picked"
+  },
+  "workingPhoto": {
+    "text": "Læser billederne … det tager typisk 20–40 sekunder.",
+    "context": "Status while the AI reads the photos"
+  },
+  "transcript": {
+    "text": "Sådan læste vi billederne",
+    "context": "Expandable section in the preview with the word-for-word transcription"
   }
 }

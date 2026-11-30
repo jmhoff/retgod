@@ -11,7 +11,7 @@
     }
   },
   "intro": {
-    "text": "Paste the text as it is – from an email, a note or your head. We sort it into ingredients and steps.",
+    "text": "Paste the text as it is – from an email, a note or your head – or take a photo of the recipe. We sort it into ingredients and steps.",
     "context": "Intro on the add-recipe page"
   },
   "sourceLabel": {
@@ -27,8 +27,8 @@
     "context": "Tab: paste a web address"
   },
   "tabPhoto": {
-    "text": "Photo · soon",
-    "context": "Disabled tab: import from a photo comes later"
+    "text": "Photo",
+    "context": "Tab: import from photos of the recipe"
   },
   "textLabel": {
     "text": "The recipe text",
@@ -100,5 +100,40 @@
     "variables": {
       "title": "Recipe title"
     }
+  },
+  "photoPick": {
+    "text": "Take a photo or choose pictures",
+    "context": "Button that opens the camera or photo library"
+  },
+  "photoHint": {
+    "text": "Up to 4 pictures of the same recipe, e.g. both sides of a card. All the text must be in the picture and sharp – handwriting works too.",
+    "context": "Hint under the photo button"
+  },
+  "photoRemove": {
+    "text": "Remove",
+    "context": "Button under a picked picture"
+  },
+  "photoAlt": {
+    "text": "Picture {n} of the recipe",
+    "context": "Alt text of a picked picture",
+    "variables": {
+      "n": "Number"
+    }
+  },
+  "needPhoto": {
+    "text": "Take a photo or choose a picture first.",
+    "context": "Error when no picture is picked"
+  },
+  "tooManyPhotos": {
+    "text": "At most 4 pictures per recipe.",
+    "context": "Error when more than 4 pictures are picked"
+  },
+  "workingPhoto": {
+    "text": "Reading the pictures … this usually takes 20–40 seconds.",
+    "context": "Status while the AI reads the photos"
+  },
+  "transcript": {
+    "text": "How we read the pictures",
+    "context": "Expandable section in the preview with the word-for-word transcription"
   }
 }

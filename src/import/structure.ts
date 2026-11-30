@@ -33,20 +33,35 @@ export interface Structured {
   recipe: Recipe;
   tags: string[];
   suggestions: string[];
+  /** Word-for-word transcription, when the recipe came from photos. */
+  transcript: string | null;
 }
+
+export type ImportImage = { mimeType: 'image/jpeg' | 'image/webp'; data: string };
 
 export async function structureRecipe(
   env: Env,
-  args: { text: string; locale: Locale; existingTags: string[]; sourceUrl: string | null },
+  args: { text: string; locale: Locale; existingTags: string[]; sourceUrl: string | null; images?: ImportImage[] },
 ): Promise<Structured> {
+  const fromPhotos = Boolean(args.images?.length);
   const system = [
     t(args.locale, 'ai.import.system'),
+    fromPhotos ? t(args.locale, 'ai.import.fromPhoto') : null,
     args.existingTags.length ? t(args.locale, 'ai.import.existingTags', { tags: args.existingTags.join(', ') }) : t(args.locale, 'ai.import.noTags'),
-  ].join('\n\n');
-  const prompt = args.text.slice(0, MAX_INPUT_CHARS);
-  const base = { system, tag: 'recipe-import', temperature: 0.1, thinkingLevel: 'low' as const, timeoutMs: 90_000 };
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+  const prompt = fromPhotos ? t(args.locale, 'ai.import.photoPrompt') : args.text.slice(0, MAX_INPUT_CHARS);
+  const base = {
+    system,
+    images: args.images,
+    tag: fromPhotos ? 'recipe-import-photo' : 'recipe-import',
+    temperature: 0.1,
+    thinkingLevel: 'low' as const,
+    timeoutMs: fromPhotos ? 120_000 : 90_000,
+  };
 
-  let answer = await ask<{ recipe?: unknown; tags?: unknown; suggestions?: unknown }>(env, { ...base, prompt });
+  let answer = await ask<{ recipe?: unknown; tags?: unknown; suggestions?: unknown; transcript?: unknown }>(env, { ...base, prompt });
   let result = validateRecipe(answer.recipe);
   if (!result.ok) {
     const retry = `${prompt}\n\n${t(args.locale, 'ai.import.retry', { errors: result.errors.slice(0, 15).join('\n') })}`;
@@ -56,7 +71,8 @@ export async function structureRecipe(
   }
   const recipe = result.recipe;
   if (args.sourceUrl) recipe.source = { kind: 'web', label: recipe.source.label ?? new URL(args.sourceUrl).hostname.replace(/^www\./, ''), url: args.sourceUrl };
-  return { recipe, tags: strings(answer.tags, 4, 40), suggestions: strings(answer.suggestions, 10, 500) };
+  const transcript = typeof answer.transcript === 'string' ? answer.transcript.trim().slice(0, 30_000) || null : null;
+  return { recipe, tags: strings(answer.tags, 4, 40), suggestions: strings(answer.suggestions, 10, 500), transcript };
 }
 
 export type PromptResult = { kind: 'edit'; recipe: Recipe; summary: string } | { kind: 'answer'; answer: string };

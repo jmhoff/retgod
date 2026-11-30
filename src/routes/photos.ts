@@ -9,6 +9,15 @@ import { loadRecipe } from '../services/recipes.ts';
 import type { Env } from '../types.ts';
 
 export const MAX_PHOTOS_PER_RECIPE = 30;
+
+/**
+ * Multipart uploads are the only non-JSON writes. A cross-site HTML form can send multipart but
+ * cannot set X-Requested-With, so this keeps the JSON-only protection (on top of the Origin check).
+ */
+export function requireUploadHeaders(request: Request): void {
+  if (!(request.headers.get('Content-Type') ?? '').startsWith('multipart/form-data')) throw new ApiError(415, 'INVALID_PHOTO');
+  if (request.headers.get('X-Requested-With') !== 'retgod') throw new ApiError(403, 'FORBIDDEN_ORIGIN');
+}
 const LIMITS = { large: 4_000_000, thumb: 600_000 };
 export type PhotoSize = 'large' | 'thumb';
 
@@ -21,9 +30,13 @@ export function sniffImageType(bytes: Uint8Array): 'image/webp' | 'image/jpeg' |
 }
 
 async function readImage(form: FormData, field: PhotoSize): Promise<{ bytes: Uint8Array; type: 'image/webp' | 'image/jpeg' }> {
-  const file = form.get(field);
+  return readImageFile(form.get(field), LIMITS[field]);
+}
+
+/** A JPEG or WebP file from a form, checked by its first bytes. */
+export async function readImageFile(file: File | string | null, maxBytes: number): Promise<{ bytes: Uint8Array; type: 'image/webp' | 'image/jpeg' }> {
   if (!file || typeof file === 'string') throw new ApiError(400, 'INVALID_PHOTO');
-  if (file.size > LIMITS[field]) throw new ApiError(413, 'PHOTO_TOO_LARGE');
+  if (file.size > maxBytes) throw new ApiError(413, 'PHOTO_TOO_LARGE');
   const bytes = new Uint8Array(await file.arrayBuffer());
   const type = sniffImageType(bytes);
   if (!type) throw new ApiError(415, 'INVALID_PHOTO');
@@ -34,10 +47,7 @@ export async function postPhoto(ctx: AuthedCtx, recipeId: string): Promise<Respo
   const { env } = ctx;
   const { row } = await loadRecipe(env.DB, recipeId, ctx.user.id);
   if (Number(ctx.request.headers.get('Content-Length') ?? 0) > LIMITS.large + LIMITS.thumb + 100_000) throw new ApiError(413, 'PHOTO_TOO_LARGE');
-  if (!(ctx.request.headers.get('Content-Type') ?? '').startsWith('multipart/form-data')) throw new ApiError(415, 'INVALID_PHOTO');
-  // Multipart is the one non-JSON write. A cross-site HTML form can send multipart but cannot set
-  // this header, so it keeps the same protection as JSON-only (on top of the Origin check).
-  if (ctx.request.headers.get('X-Requested-With') !== 'retgod') throw new ApiError(403, 'FORBIDDEN_ORIGIN');
+  requireUploadHeaders(ctx.request);
 
   const count = await env.DB.prepare('SELECT COUNT(*) AS n, COALESCE(MAX(position), 0) AS last FROM recipe_photos WHERE recipe_id = ?')
     .bind(row.id)
@@ -125,7 +135,12 @@ export async function deletePhoto(ctx: AuthedCtx, photoId: string): Promise<Resp
  * shared caches and the CDN may not.
  */
 export async function servePhoto(env: Env, request: Request, photoId: string, size: PhotoSize): Promise<Response> {
-  const object = await env.PHOTOS.get(`photos/${photoId}/${size}`);
+  return serveObject(env, request, `photos/${photoId}/${size}`);
+}
+
+/** Any object from the private bucket, after the caller has checked access. */
+export async function serveObject(env: Env, request: Request, key: string): Promise<Response> {
+  const object = await env.PHOTOS.get(key);
   if (!object) throw new ApiError(404, 'NOT_FOUND');
   const etag = object.httpEtag;
   const headers = new Headers({

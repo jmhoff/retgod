@@ -2,23 +2,26 @@
 //   GET    /api/collections/:id/recipes?q=&tag=     list (search + tag filter)
 //   GET    /api/collections/:id/tags                tags with counts
 //   POST   /api/collections/:id/import  {text|url}  → proposal (not saved)
+//   POST   /api/collections/:id/import-photo  multipart: images (1–4 photos of the recipe) → proposal
 //   POST   /api/collections/:id/recipes {recipe, tags, source?}
 //   GET    /api/search?q=                            all your collections, grouped by the client
 //   GET    /api/recipes/:id                          newest version + photos, tags, rights
 //   PUT    /api/recipes/:id    {recipe, base_version, kind, prompt?}   new version
 //   PUT    /api/recipes/:id/tags {tags}
 //   DELETE /api/recipes/:id                          creator only (owner once the creator is gone)
-//   GET    /api/recipes/:id/source                   the raw import text
+//   GET    /api/recipes/:id/source                   the raw import text (and photo count)
+//   GET    /api/recipes/:id/source/images/:n         a photo the recipe was imported from
 //   GET    /api/recipes/:id/versions[/:n]            history / one version
 //   POST   /api/recipes/:id/restore {version, base_version}
 //   POST   /api/recipes/:id/ask {message, base_version}             edit proposal or answer
 import type { Recipe } from '../../shared/recipe.ts';
 import { cleanEmailText, textFromHtml } from '../import/clean.ts';
 import { fetchPage, normaliseRecipeUrl } from '../import/fetch.ts';
-import { promptRecipe, structureRecipe } from '../import/structure.ts';
+import { promptRecipe, structureRecipe, type ImportImage } from '../import/structure.ts';
 import { ApiError, json, readJson, type AuthedCtx } from '../lib/http.ts';
 import { listCollections, requireRole } from '../services/collections.ts';
 import { checkRateLimit } from '../services/rateLimit.ts';
+import { readImageFile, requireUploadHeaders, serveObject } from './photos.ts';
 import {
   canDelete,
   collectionTags,
@@ -31,11 +34,28 @@ import {
   recipeTags,
   requireValidRecipe,
   saveVersion,
+  sourceImageKey,
   setTags,
   type VersionKind,
 } from '../services/recipes.ts';
 
 const MAX_SOURCE_CHARS = 100_000;
+const MAX_IMPORT_IMAGES = 4;
+const MAX_IMPORT_IMAGE_BYTES = 4_000_000;
+/** Photos of a recipe wait here between "Læs opskriften" and "Gem" (README: lifecycle rule on pending/). */
+const PENDING_TTL_SECONDS = 86_400;
+
+interface PendingUpload {
+  userId: string;
+  collectionId: string;
+  types: string[];
+}
+
+function toBase64(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return btoa(binary);
+}
 const asLocale = (language: string) => (language === 'en' ? 'en' : 'da');
 
 async function collectionLanguage(db: D1Database, collectionId: string): Promise<'da' | 'en'> {
@@ -108,26 +128,97 @@ export async function importRecipe(ctx: AuthedCtx, collectionId: string): Promis
   return json({ ...structured, source });
 }
 
-function parseSource(value: unknown): { kind: 'text' | 'url'; url: string | null; text: string } | null {
+export async function importPhoto(ctx: AuthedCtx, collectionId: string): Promise<Response> {
+  const { env } = ctx;
+  await requireRole(env.DB, collectionId, ctx.user.id, 'any');
+  requireUploadHeaders(ctx.request);
+  if (Number(ctx.request.headers.get('Content-Length') ?? 0) > MAX_IMPORT_IMAGES * MAX_IMPORT_IMAGE_BYTES + 100_000) {
+    throw new ApiError(413, 'PHOTO_TOO_LARGE');
+  }
+  await aiAllowed(ctx, 'import');
+
+  let form: FormData;
+  try {
+    form = await ctx.request.formData();
+  } catch {
+    throw new ApiError(400, 'INVALID_PHOTO');
+  }
+  const files = form.getAll('images');
+  if (files.length < 1 || files.length > MAX_IMPORT_IMAGES) throw new ApiError(400, 'INVALID_PHOTO');
+  const images: { bytes: Uint8Array; type: ImportImage['mimeType'] }[] = [];
+  for (const file of files) images.push(await readImageFile(file, MAX_IMPORT_IMAGE_BYTES));
+
+  const structured = await structureRecipe(env, {
+    text: '',
+    images: images.map((image) => ({ mimeType: image.type, data: toBase64(image.bytes) })),
+    locale: await collectionLanguage(env.DB, collectionId),
+    existingTags: (await collectionTags(env.DB, collectionId)).map((t) => t.name),
+    sourceUrl: null,
+  });
+
+  // Keep the photos until the recipe is saved, so the original is never lost.
+  const uploadId = crypto.randomUUID();
+  for (const [i, image] of images.entries()) {
+    await env.PHOTOS.put(`pending/${uploadId}/${i}`, image.bytes, { httpMetadata: { contentType: image.type } });
+  }
+  const pending: PendingUpload = { userId: ctx.user.id, collectionId, types: images.map((i) => i.type) };
+  await env.SESSIONS.put(`upload:${uploadId}`, JSON.stringify(pending), { expirationTtl: PENDING_TTL_SECONDS });
+
+  const { transcript, ...rest } = structured;
+  return json({ ...rest, source: { kind: 'photo', url: null, text: transcript ?? '', upload_id: uploadId, image_count: images.length } });
+}
+
+type ParsedSource = { kind: 'text' | 'url' | 'photo'; url: string | null; text: string; uploadId: string | null };
+
+function parseSource(value: unknown): ParsedSource | null {
   if (value === undefined || value === null) return null;
   const s = value as Record<string, unknown>;
-  if ((s.kind !== 'text' && s.kind !== 'url') || typeof s.text !== 'string' || s.text.length > MAX_SOURCE_CHARS) {
+  if ((s.kind !== 'text' && s.kind !== 'url' && s.kind !== 'photo') || typeof s.text !== 'string' || s.text.length > MAX_SOURCE_CHARS) {
     throw new ApiError(400, 'INVALID_REQUEST');
   }
   const url = s.kind === 'url' && typeof s.url === 'string' ? normaliseRecipeUrl(s.url).toString() : null;
-  return { kind: s.kind, url, text: s.text };
+  let uploadId: string | null = null;
+  if (s.kind === 'photo') {
+    if (typeof s.upload_id !== 'string' || !/^[0-9a-f-]{36}$/.test(s.upload_id)) throw new ApiError(400, 'INVALID_REQUEST');
+    uploadId = s.upload_id;
+  }
+  return { kind: s.kind, url, text: s.text, uploadId };
+}
+
+/** Moves the photos of a photo import from pending/ to sources/<recipe id>/; returns how many. */
+async function claimPendingImages(env: AuthedCtx['env'], uploadId: string, recipeId: string, pending: PendingUpload): Promise<number> {
+  let moved = 0;
+  for (const [i, type] of pending.types.entries()) {
+    const object = await env.PHOTOS.get(`pending/${uploadId}/${i}`);
+    if (!object) break;
+    await env.PHOTOS.put(sourceImageKey(recipeId, i), await object.arrayBuffer(), { httpMetadata: { contentType: type } });
+    await env.PHOTOS.delete(`pending/${uploadId}/${i}`);
+    moved++;
+  }
+  await env.SESSIONS.delete(`upload:${uploadId}`);
+  return moved;
 }
 
 export async function postRecipe(ctx: AuthedCtx, collectionId: string): Promise<Response> {
-  await requireRole(ctx.env.DB, collectionId, ctx.user.id, 'any');
+  const { env } = ctx;
+  await requireRole(env.DB, collectionId, ctx.user.id, 'any');
   const body = await readJson(ctx.request);
-  const id = await createRecipe(ctx.env.DB, {
-    collectionId,
-    userId: ctx.user.id,
-    recipe: requireValidRecipe(body.recipe),
-    tags: parseTags(body.tags),
-    source: parseSource(body.source),
-  });
+  const recipe = requireValidRecipe(body.recipe);
+  const tags = parseTags(body.tags);
+  const source = parseSource(body.source);
+
+  // A photo import's photos belong to whoever read them, for this collection only.
+  let pending: PendingUpload | null = null;
+  if (source?.uploadId) {
+    pending = await env.SESSIONS.get<PendingUpload>(`upload:${source.uploadId}`, 'json');
+    if (!pending || pending.userId !== ctx.user.id || pending.collectionId !== collectionId) throw new ApiError(400, 'INVALID_REQUEST');
+  }
+
+  const id = await createRecipe(env.DB, { collectionId, userId: ctx.user.id, recipe, tags, source });
+  if (source?.uploadId && pending) {
+    const count = await claimPendingImages(env, source.uploadId, id, pending);
+    await env.DB.prepare('UPDATE recipe_sources SET image_count = ? WHERE recipe_id = ?').bind(count, id).run();
+  }
   return json({ id }, 201);
 }
 
@@ -177,9 +268,19 @@ export async function getRecipe(ctx: AuthedCtx, recipeId: string): Promise<Respo
 
 export async function getSource(ctx: AuthedCtx, recipeId: string): Promise<Response> {
   const { row } = await loadRecipe(ctx.env.DB, recipeId, ctx.user.id);
-  const source = await ctx.env.DB.prepare('SELECT kind, url, raw_text, created_at FROM recipe_sources WHERE recipe_id = ?').bind(row.id).first();
+  const source = await ctx.env.DB.prepare('SELECT kind, url, raw_text, image_count, created_at FROM recipe_sources WHERE recipe_id = ?')
+    .bind(row.id)
+    .first();
   if (!source) throw new ApiError(404, 'NOT_FOUND');
   return json(source);
+}
+
+export async function getSourceImage(ctx: AuthedCtx, recipeId: string, index: string): Promise<Response> {
+  const { row } = await loadRecipe(ctx.env.DB, recipeId, ctx.user.id);
+  const n = Number(index);
+  const source = await ctx.env.DB.prepare('SELECT image_count FROM recipe_sources WHERE recipe_id = ?').bind(row.id).first<{ image_count: number }>();
+  if (!source || !Number.isInteger(n) || n < 0 || n >= source.image_count) throw new ApiError(404, 'NOT_FOUND');
+  return serveObject(ctx.env, ctx.request, sourceImageKey(row.id, n));
 }
 
 export async function putRecipe(ctx: AuthedCtx, recipeId: string): Promise<Response> {
