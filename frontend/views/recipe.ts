@@ -183,7 +183,19 @@ async function saveVersion(recipe: Recipe, baseVersion: number, kind: 'manual' |
 
 function bindAsk(): void {
   const form = $<HTMLFormElement>('form-ask');
-  const input = $<HTMLInputElement>('ask-input');
+  const input = $<HTMLTextAreaElement>('ask-input');
+  // Enter makes a new line; Ctrl/Cmd+Enter sends. The field grows with its text (up to max-height in CSS).
+  const fit = (): void => {
+    input.style.height = 'auto';
+    input.style.height = `${input.scrollHeight}px`;
+  };
+  input.addEventListener('input', fit);
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const message = input.value.trim();
@@ -200,6 +212,7 @@ function bindAsk(): void {
           { kind: 'edit'; recipe: Recipe; summary: string; base_version: number } | { kind: 'answer'; answer: string; base_version: number }
         >('POST', `/api/recipes/${data.id}/ask`, { message, base_version: data.version });
         input.value = '';
+        fit();
         if (result.kind === 'answer') {
           pendingAnswer = { question: message, answer: result.answer, baseVersion: result.base_version };
           $('ask-text').textContent = result.answer;

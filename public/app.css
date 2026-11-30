@@ -648,7 +648,7 @@ textarea { min-height: 12rem; resize: vertical; line-height: 1.5; }
   z-index: 2;
   display: flex;
   gap: var(--space-2);
-  align-items: center;
+  align-items: flex-end;
   max-width: 640px;
   margin: 0 auto;
   padding: var(--space-3) max(var(--space-3), env(safe-area-inset-right)) max(var(--space-4), env(safe-area-inset-bottom)) max(var(--space-3), env(safe-area-inset-left));
@@ -656,7 +656,17 @@ textarea { min-height: 12rem; resize: vertical; line-height: 1.5; }
   border-top: 1px solid var(--color-border);
 }
 .ask-field { flex: 1; }
-.ask-field input { min-height: 52px; padding: 0 var(--space-4); background: var(--color-surface); border: 0; border-radius: var(--radius-pill); }
+.ask-field textarea {
+  display: block;
+  min-height: 52px;
+  max-height: 40dvh;
+  padding: var(--space-3) var(--space-4);
+  resize: none;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border: 0;
+  border-radius: var(--radius-xl);
+}
 .ask-bar .btn { min-height: 52px; }
 
 /* ─── Sheets for recipes ──────────────────────────────────────────────────── */
