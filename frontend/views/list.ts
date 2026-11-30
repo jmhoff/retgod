@@ -65,9 +65,10 @@ function renderGrid(items: ListItem[], grouped: boolean): void {
   }
 }
 
-async function renderTags(collectionId: string): Promise<void> {
+type Tag = { name: string; count: number };
+
+function renderTags(tags: Tag[]): void {
   const chips = $('tag-chips');
-  const { tags } = await api<{ tags: { name: string; count: number }[] }>('GET', `/api/collections/${collectionId}/tags`);
   if (activeTag && !tags.some((tag) => tag.name === activeTag)) activeTag = null;
   const chip = (label: string, tag: string | null) => {
     const button = el('button', 'chip', label);
@@ -101,16 +102,17 @@ export async function refreshList(): Promise<void> {
   const seq = ++requestSeq;
   $('list-status').textContent = t('list.loading');
   try {
-    const [{ recipes }] = await Promise.all([
+    const [{ recipes }, { tags }] = await Promise.all([
       wide
         ? api<{ recipes: ListItem[] }>('GET', `/api/search?q=${encodeURIComponent(q)}`)
         : api<{ recipes: ListItem[] }>(
             'GET',
             `/api/collections/${collection.id}/recipes?${new URLSearchParams({ ...(q ? { q } : {}), ...(activeTag ? { tag: activeTag } : {}) })}`,
           ),
-      renderTags(collection.id),
+      api<{ tags: Tag[] }>('GET', `/api/collections/${collection.id}/tags`),
     ]);
-    if (seq !== requestSeq) return; // a newer search has started
+    if (seq !== requestSeq) return; // a newer search or another collection has taken over
+    renderTags(tags);
     renderGrid(recipes, wide);
     const searching = q.length > 0 || activeTag !== null;
     $('list-empty').hidden = recipes.length > 0 || searching;

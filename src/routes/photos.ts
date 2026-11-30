@@ -35,6 +35,9 @@ export async function postPhoto(ctx: AuthedCtx, recipeId: string): Promise<Respo
   const { row } = await loadRecipe(env.DB, recipeId, ctx.user.id);
   if (Number(ctx.request.headers.get('Content-Length') ?? 0) > LIMITS.large + LIMITS.thumb + 100_000) throw new ApiError(413, 'PHOTO_TOO_LARGE');
   if (!(ctx.request.headers.get('Content-Type') ?? '').startsWith('multipart/form-data')) throw new ApiError(415, 'INVALID_PHOTO');
+  // Multipart is the one non-JSON write. A cross-site HTML form can send multipart but cannot set
+  // this header, so it keeps the same protection as JSON-only (on top of the Origin check).
+  if (ctx.request.headers.get('X-Requested-With') !== 'retgod') throw new ApiError(403, 'FORBIDDEN_ORIGIN');
 
   const count = await env.DB.prepare('SELECT COUNT(*) AS n, COALESCE(MAX(position), 0) AS last FROM recipe_photos WHERE recipe_id = ?')
     .bind(row.id)
@@ -77,6 +80,7 @@ export async function postPhoto(ctx: AuthedCtx, recipeId: string): Promise<Respo
 export async function putPrimaryPhoto(ctx: AuthedCtx, recipeId: string): Promise<Response> {
   const { row } = await loadRecipe(ctx.env.DB, recipeId, ctx.user.id);
   const body = await readJson(ctx.request);
+  if (typeof body.photo_id !== 'string' || !/^[0-9a-f-]{36}$/.test(body.photo_id)) throw new ApiError(400, 'INVALID_REQUEST');
   const photo = await ctx.env.DB.prepare('SELECT id FROM recipe_photos WHERE id = ? AND recipe_id = ?').bind(body.photo_id, row.id).first();
   if (!photo) throw new ApiError(404, 'NOT_FOUND');
   await ctx.env.DB.prepare('UPDATE recipes SET primary_photo_id = ? WHERE id = ?').bind(body.photo_id, row.id).run();

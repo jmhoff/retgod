@@ -252,3 +252,28 @@ describe('import and the prompt field (AI faked)', () => {
     expect(res.data!.error.code).toBe('AI_UNAVAILABLE');
   });
 });
+
+describe('search index and safety details', () => {
+  it('keeps tags and text in the index whatever order saves and tag changes happen in', async () => {
+    const { owner, collectionId } = await family();
+    const id = await create(owner, collectionId);
+    const find = async (q: string) => (await owner.call('GET', `/api/collections/${collectionId}/recipes?q=${q}`)).data!.recipes.length;
+    await owner.call('PUT', `/api/recipes/${id}/tags`, { tags: ['Julefrokost'] });
+    await owner.call('PUT', `/api/recipes/${id}`, { recipe: { ...brownies(), title: 'Chokoladekage' }, base_version: 1, kind: 'manual' });
+    expect(await find('julefrokost')).toBe(1);
+    expect(await find('chokoladekage')).toBe(1);
+    await owner.call('PUT', `/api/recipes/${id}/tags`, { tags: [] });
+    expect(await find('julefrokost')).toBe(0);
+    expect(await find('chokoladekage')).toBe(1);
+  });
+
+  it('answers a malformed primary-photo request with 400, and refuses uploads without the header', async () => {
+    const { owner, collectionId } = await family();
+    const id = await create(owner, collectionId);
+    expect((await owner.call('PUT', `/api/recipes/${id}/primary-photo`, {})).status).toBe(400);
+    const form = new FormData();
+    form.set('large', new Blob([WEBP.slice().buffer as ArrayBuffer]), 'l');
+    const res = await owner.call('POST', `/api/recipes/${id}/photos`, form, { 'X-Requested-With': '' });
+    expect(res.status).toBe(403);
+  });
+});

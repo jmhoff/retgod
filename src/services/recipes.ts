@@ -76,17 +76,24 @@ export async function recipeTags(db: D1Database, recipeId: string): Promise<stri
  * Statements that replace the search index entry for a recipe. With `onlyIfVersionId`, they
  * only take effect if that version row exists (i.e. this save won against a parallel one).
  */
-function indexStatements(db: D1Database, recipeId: string, recipe: Recipe, tags: string[], onlyIfVersionId?: string): D1PreparedStatement[] {
+function indexStatements(db: D1Database, recipeId: string, recipe: Recipe, onlyIfVersionId?: string): D1PreparedStatement[] {
   const f = searchFields(recipe);
   const guard = onlyIfVersionId ? ' AND EXISTS (SELECT 1 FROM recipe_versions WHERE id = ?)' : '';
   const guardArgs = onlyIfVersionId ? [onlyIfVersionId] : [];
   return [
     db.prepare(`DELETE FROM recipes_fts WHERE rowid = (SELECT rowid FROM recipes WHERE id = ?)${guard}`).bind(recipeId, ...guardArgs),
+    // Tags are read in the same transaction, so a parallel tag change cannot be overwritten.
     db
-      .prepare(`INSERT INTO recipes_fts (rowid, title, ingredients, steps, notes, tags) SELECT rowid, ?, ?, ?, ?, ? FROM recipes WHERE id = ?${guard}`)
-      .bind(recipe.title, f.ingredients, f.steps, f.notes, tags.join(' '), recipeId, ...guardArgs),
+      .prepare(
+        `INSERT INTO recipes_fts (rowid, title, ingredients, steps, notes, tags)
+         SELECT rowid, ?, ?, ?, ?, ${TAGS_OF_RECIPE} FROM recipes WHERE id = ?${guard}`,
+      )
+      .bind(recipe.title, f.ingredients, f.steps, f.notes, recipeId, recipeId, ...guardArgs),
   ];
 }
+
+const TAGS_OF_RECIPE =
+  "(SELECT COALESCE(group_concat(t.name, ' '), '') FROM recipe_tags rt JOIN tags t ON t.id = rt.tag_id WHERE rt.recipe_id = ?)";
 
 /** Statements that set a recipe's tags (creating missing tags in the collection) and drop unused tags. */
 async function tagStatements(db: D1Database, collectionId: string, recipeId: string, tags: string[]): Promise<D1PreparedStatement[]> {
@@ -132,7 +139,7 @@ export async function createRecipe(
         ]
       : []),
     ...(await tagStatements(db, args.collectionId, id, args.tags)),
-    ...indexStatements(db, id, args.recipe, args.tags),
+    ...indexStatements(db, id, args.recipe),
   ]);
   return id;
 }
@@ -149,7 +156,6 @@ export async function saveVersion(
   if (args.baseVersion !== row.current_version) throw new ApiError(409, 'VERSION_CONFLICT', { current_version: row.current_version });
   const next = row.current_version + 1;
   const now = nowIso();
-  const tags = await recipeTags(db, row.id);
   const versionId = crypto.randomUUID();
   const [update] = await db.batch([
     db
@@ -163,15 +169,18 @@ export async function saveVersion(
            AND NOT EXISTS (SELECT 1 FROM recipe_versions WHERE recipe_id = ? AND version = ?)`,
       )
       .bind(versionId, row.id, next, JSON.stringify(args.recipe), args.kind, args.prompt, args.userId, now, row.id, next, row.id, next),
-    ...indexStatements(db, row.id, args.recipe, tags, versionId),
+    ...indexStatements(db, row.id, args.recipe, versionId),
   ]);
   if (!update?.meta.changes) throw new ApiError(409, 'VERSION_CONFLICT');
   return next;
 }
 
+/** Only the tags column of the index changes, so a parallel save of the text is never undone. */
 export async function setTags(db: D1Database, row: RecipeRow, tags: string[]): Promise<void> {
-  const recipe = await readVersion(db, row.id, row.current_version);
-  await db.batch([...(await tagStatements(db, row.collection_id, row.id, tags)), ...indexStatements(db, row.id, recipe, tags)]);
+  await db.batch([
+    ...(await tagStatements(db, row.collection_id, row.id, tags)),
+    db.prepare(`UPDATE recipes_fts SET tags = ${TAGS_OF_RECIPE} WHERE rowid = (SELECT rowid FROM recipes WHERE id = ?)`).bind(row.id, row.id),
+  ]);
 }
 
 async function deletePhotoFiles(env: Env, photoIds: string[]): Promise<void> {

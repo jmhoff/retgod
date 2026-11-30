@@ -19,7 +19,8 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
       method,
       credentials: 'same-origin',
       // FormData sets its own multipart Content-Type (with the boundary).
-      headers: body === undefined || body instanceof FormData ? {} : { 'Content-Type': 'application/json' },
+      headers:
+        body === undefined ? {} : body instanceof FormData ? { 'X-Requested-With': 'retgod' } : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
     });
   } catch {

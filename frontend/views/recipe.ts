@@ -455,13 +455,24 @@ function bindMenu(): void {
       tags: data.tags,
       title: t('editor.title'),
       save: async (recipe, tags) => {
-        const before = JSON.stringify(data.recipe);
-        if (JSON.stringify(recipe) !== before) {
-          await api('PUT', `/api/recipes/${data.id}`, { recipe, base_version: data.version, kind: 'manual' });
+        // `current`, not `data`: after a failed try it has been reloaded, so a retry is based on
+        // the newest version (the conflict message has told the user someone else saved).
+        try {
+          const now = current ?? data;
+          if (JSON.stringify(recipe) !== JSON.stringify(now.recipe)) {
+            await api('PUT', `/api/recipes/${now.id}`, { recipe, base_version: now.version, kind: 'manual' });
+            await load(now.id);
+          }
+          const latest = current ?? now;
+          if (tags && tags.join('\u0000') !== latest.tags.join('\u0000')) {
+            await api('PUT', `/api/recipes/${latest.id}/tags`, { tags });
+            await load(latest.id);
+          }
+          showToast(t('recipe.saved'));
+        } catch (error) {
+          await load(data.id).catch(() => undefined);
+          throw error;
         }
-        if (tags && tags.join('\u0000') !== data.tags.join('\u0000')) await api('PUT', `/api/recipes/${data.id}/tags`, { tags });
-        await load(data.id);
-        showToast(t('recipe.saved'));
       },
     });
   });

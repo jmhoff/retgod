@@ -64,6 +64,7 @@ export function client(app: TestApp) {
           'CF-Connecting-IP': ip,
           ...(cookie ? { Cookie: cookie } : {}),
           ...(body !== undefined && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
+          ...(body instanceof FormData ? { 'X-Requested-With': 'retgod' } : {}),
           ...headers,
         },
         body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),

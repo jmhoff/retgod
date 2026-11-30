@@ -8,6 +8,21 @@ const MAX_HTML_BYTES = 3_000_000;
 /** Query parameters sites use to scale a recipe; the base recipe is what we keep (plan). */
 const PORTION_PARAMS = /^(personer|portioner|antal|servings?|persons?|people|serves|yield|scale|portions?|amount|multiplier|pers)$/i;
 
+/**
+ * Best effort: only ordinary public host names. A Worker's fetch cannot reach private networks
+ * in any case (it leaves through Cloudflare's edge), and neither can Browser Rendering; this just
+ * refuses the obvious tricks early, on every redirect hop too.
+ */
+export function isPublicHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.$/, '');
+  if (!host.includes('.') || host.startsWith('[')) return false;
+  if (/^[\d.]+$/.test(host)) return false; // IPv4 literal
+  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')) return false;
+  // Wildcard-DNS services that map names to arbitrary IPs (127.0.0.1.nip.io …).
+  if (/(^|\.)(nip\.io|sslip\.io|xip\.io|localtest\.me|lvh\.me)$/.test(host)) return false;
+  return true;
+}
+
 export function normaliseRecipeUrl(input: string): URL {
   let url: URL;
   try {
@@ -17,8 +32,7 @@ export function normaliseRecipeUrl(input: string): URL {
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new ApiError(400, 'INVALID_URL');
   if (url.username || url.password) throw new ApiError(400, 'INVALID_URL');
-  // Only real sites: no IP addresses, no localhost.
-  if (/^(localhost|[\d.]+|\[.*\])$/i.test(url.hostname) || !url.hostname.includes('.')) throw new ApiError(400, 'INVALID_URL');
+  if (!isPublicHost(url.hostname)) throw new ApiError(400, 'INVALID_URL');
   for (const key of [...url.searchParams.keys()]) if (PORTION_PARAMS.test(key)) url.searchParams.delete(key);
   url.hash = '';
   return url;
@@ -54,16 +68,27 @@ async function readLimited(res: Response): Promise<string> {
   return new TextDecoder().decode(all);
 }
 
-async function plainFetch(url: URL): Promise<{ status: number; html: string }> {
-  const res = await fetch(url.toString(), {
-    headers: {
-      'User-Agent': 'Mozilla/5.0 (compatible; RetGod/1.0; +https://retgod.dk)',
-      Accept: 'text/html,application/xhtml+xml',
-      'Accept-Language': 'da,en;q=0.8',
-    },
-    redirect: 'follow',
-    signal: AbortSignal.timeout(15_000),
-  });
+async function plainFetch(start: URL): Promise<{ status: number; html: string }> {
+  let url = start;
+  let res: Response | null = null;
+  // Follow redirects by hand so every hop passes the same host check.
+  for (let hop = 0; hop < 5; hop++) {
+    res = await fetch(url.toString(), {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; RetGod/1.0; +https://retgod.dk)',
+        Accept: 'text/html,application/xhtml+xml',
+        'Accept-Language': 'da,en;q=0.8',
+      },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(15_000),
+    });
+    const location = res.status >= 300 && res.status < 400 ? res.headers.get('Location') : null;
+    if (!location) break;
+    await res.body?.cancel();
+    url = normaliseRecipeUrl(new URL(location, url).toString());
+    res = null;
+  }
+  if (!res) throw new ApiError(422, 'URL_BLOCKED');
   const type = res.headers.get('Content-Type') ?? '';
   if (res.ok && !/html|xml/i.test(type)) throw new ApiError(422, 'URL_NOT_A_PAGE');
   return { status: res.status, html: await readLimited(res) };

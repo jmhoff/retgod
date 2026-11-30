@@ -13,6 +13,8 @@ export const parseTagInput = (value: string): string[] =>
 
 let onSave: ((recipe: Recipe, tags: string[] | null) => Promise<void>) | null = null;
 let base: Recipe = emptyRecipe();
+let initialText = '';
+let hasRecipe = false;
 
 export function openEditor(args: {
   recipe: Recipe | null;
@@ -23,9 +25,11 @@ export function openEditor(args: {
   base = args.recipe ?? { ...emptyRecipe(t('editor.titlePlaceholder')) };
   onSave = args.save;
   $('dlg-editor-title').textContent = args.title;
-  $<HTMLTextAreaElement>('editor-text').value = args.recipe
+  hasRecipe = args.recipe !== null;
+  initialText = args.recipe
     ? recipeToText(base, textLabels(), durationWords())
     : `# ${t('editor.titlePlaceholder')}\n\n## ${t('recipe.labels.ingredients')}\n\n\n## ${t('recipe.labels.steps')}\n\n`;
+  $<HTMLTextAreaElement>('editor-text').value = initialText;
   $('editor-tags-field').hidden = args.tags === null;
   $<HTMLInputElement>('editor-tags').value = (args.tags ?? []).join(', ');
   $('editor-error').textContent = '';
@@ -36,7 +40,8 @@ export function bindEditor(): void {
   $('btn-editor-save').addEventListener('click', () => {
     void whileBusy($<HTMLButtonElement>('btn-editor-save'), async () => {
       const text = $<HTMLTextAreaElement>('editor-text').value;
-      const recipe = parseRecipeText(text, base, textLabels(), durationWords());
+      // Text not touched (e.g. only tags changed): keep the recipe exactly as it was.
+      const recipe = hasRecipe && text === initialText ? base : parseRecipeText(text, base, textLabels(), durationWords());
       const checked = validateRecipe(recipe);
       if (!recipe.title || !text.split('\n').some((line) => line.trim().startsWith('# '))) {
         $('editor-error').textContent = t('editor.needTitle');

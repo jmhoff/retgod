@@ -33,7 +33,8 @@ when a decision changes.
 - Members see each other's names, never each other's email addresses.
 - Invite-only: existing users, the `OWNER_EMAIL` secret, or someone holding a valid invitation link.
   The owner gets the first collection ("Familien") on first login.
-- Every API write must come from our own Origin and send JSON (`src/index.ts`, `readJson()`).
+- Every API write must come from our own Origin and send JSON (`src/index.ts`, `readJson()`). The one
+  exception is the photo upload (multipart), which instead requires `X-Requested-With: retgod`.
 - Collection access: `requireRole()` in `src/services/collections.ts` — 404 for non-members (ids cannot be
   probed), 403 for members doing owner things. Owners rename and withdraw invitations; any member invites.
 - Local: `npm run dev` sets `OWNER_EMAIL=ejer@retgod.test`; with no EMAIL binding the code is printed to
@@ -66,7 +67,7 @@ and open PRs against `preview`.
   Worker after a session or share-link check, with `Cache-Control: private`. Never add a public R2 URL.
 - **AI:** only through `generateJson()` (AI binding, JSON answers, a `tag` per caller). Never log prompts or recipe text.
 - **Design tokens:** colours, radii, font sizes only via the variables in `:root` of `public/app.css`.
-  Exceptions: `theme-color` in `index.html` (a meta tag cannot read CSS variables; keep it equal to
+  Exceptions: `theme-color` in `index.html` and `src/routes/share.ts` (a meta tag cannot read CSS variables; keep it equal to
   `--color-bg`), the brand name in `<title>`, which stays as the fallback if texts fail to load, and
   the login email (`src/services/email.ts`: email clients ignore stylesheets — keep its values equal to
   the tokens by hand).

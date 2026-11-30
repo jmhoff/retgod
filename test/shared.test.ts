@@ -101,3 +101,33 @@ describe('photos', () => {
     expect(sniffImageType(new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg">'))).toBeNull();
   });
 });
+
+describe('editor round trip with multi-line text', () => {
+  it('keeps paragraphs in notes, steps, tips and the description', () => {
+    const recipe = {
+      ...brownies(),
+      description: 'Første afsnit.\n\nAndet afsnit.',
+      notes: ['Ja – ristede hasselnødder.\n\nRist dem først.', 'Kort note'],
+      tips: { makeAhead: null, storage: 'På køl.\nEller i fryseren.', serving: null },
+    };
+    recipe.stepGroups[0]!.steps[1] = { ...recipe.stepGroups[0]!.steps[1]!, text: 'Bag kagen.\nTjek efter 30 min.' };
+    const back = parseRecipeText(recipeToText(recipe, textLabels, words), recipe, textLabels, words);
+    expect(back).toEqual(recipe);
+  });
+
+  it('keeps lines under an unknown heading as notes', () => {
+    const recipe = brownies();
+    const back = parseRecipeText(`${recipeToText(recipe, textLabels, words)}\n\n## Variant\nMed hasselnødder`, recipe, textLabels, words);
+    expect(back.notes.at(-1)).toBe('Variant: Med hasselnødder');
+  });
+});
+
+describe('host check', () => {
+  it('refuses names that point at private addresses', async () => {
+    const { isPublicHost } = await import('../src/import/fetch.ts');
+    for (const host of ['localhost.', 'a.localhost', '127.0.0.1.nip.io', 'x.sslip.io', 'printer.local', '10.0.0.1', '[::1]']) {
+      expect(isPublicHost(host)).toBe(false);
+    }
+    expect(isPublicHost('www.dk-kogebogen.dk')).toBe(true);
+  });
+});

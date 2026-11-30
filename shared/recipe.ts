@@ -289,6 +289,18 @@ export interface TextLabels {
   source: string;
 }
 
+/**
+ * Multi-line values (a note in two paragraphs, a long description) keep their line breaks:
+ * every line after the first is indented by two spaces, blank lines included, so the parser
+ * can put them back together. Without this, opening and saving the editor would change text.
+ */
+const CONT = '  ';
+const multiline = (prefix: string, value: string) =>
+  value
+    .split('\n')
+    .map((line, i) => (i === 0 ? `${prefix}${line}` : `${CONT}${line}`))
+    .join('\n');
+
 function ingredientLine(item: Ingredient): string {
   const amount = item.amount === null ? '' : formatIngredientAmount(item);
   const parts = [amount, item.name].filter(Boolean).join(' ');
@@ -312,7 +324,7 @@ function timeLine(recipe: Recipe, words: DurationWords): string {
  */
 export function recipeToText(recipe: Recipe, labels: TextLabels, words: DurationWords): string {
   const lines: string[] = [`# ${recipe.title}`];
-  if (recipe.description) lines.push('', recipe.description);
+  if (recipe.description) lines.push('', multiline('', recipe.description));
   const meta: string[] = [];
   if (recipe.yield.length) meta.push(`${labels.yield}: ${formatYield(recipe.yield)}`);
   const time = timeLine(recipe, words);
@@ -331,16 +343,16 @@ export function recipeToText(recipe: Recipe, labels: TextLabels, words: Duration
     lines.push('', `## ${labels.steps}`);
     for (const group of recipe.stepGroups) {
       if (group.name) lines.push(`### ${group.name}`);
-      group.steps.forEach((step, i) => lines.push(`${i + 1}. ${step.text}`));
+      group.steps.forEach((step, i) => lines.push(multiline(`${i + 1}. `, step.text)));
     }
   }
   const tips: string[] = [];
-  if (recipe.tips.makeAhead) tips.push(`${labels.makeAhead}: ${recipe.tips.makeAhead}`);
-  if (recipe.tips.storage) tips.push(`${labels.storage}: ${recipe.tips.storage}`);
-  if (recipe.tips.serving) tips.push(`${labels.serving}: ${recipe.tips.serving}`);
+  if (recipe.tips.makeAhead) tips.push(multiline(`${labels.makeAhead}: `, recipe.tips.makeAhead));
+  if (recipe.tips.storage) tips.push(multiline(`${labels.storage}: `, recipe.tips.storage));
+  if (recipe.tips.serving) tips.push(multiline(`${labels.serving}: `, recipe.tips.serving));
   if (recipe.notes.length || tips.length) {
     lines.push('', `## ${labels.notes}`);
-    for (const note of recipe.notes) lines.push(`- ${note}`);
+    for (const note of recipe.notes) lines.push(multiline('- ', note));
     lines.push(...tips);
   }
   if (recipe.source.label || recipe.source.url) {
@@ -414,13 +426,21 @@ export function parseRecipeText(text: string, previous: Recipe, labels: TextLabe
   };
   let section: 'head' | 'ingredients' | 'steps' | 'notes' | 'other' = 'head';
   const description: string[] = [];
+  /** Where an indented continuation line goes: appended to the value last written. */
+  let continueWith: ((line: string) => void) | null = null;
+  let otherHeading = '';
   let yieldSeen = false;
   let timeSeen = false;
   let sourceSeen = false;
   const prefix = (line: string, label: string) => (line.toLowerCase().startsWith(`${label.toLowerCase()}:`) ? line.slice(label.length + 1).trim() : null);
 
-  for (const raw of text.split('\n')) {
+  for (const raw of text.replace(/\r\n?/g, '\n').split('\n')) {
+    if (raw.startsWith(CONT) && continueWith) {
+      continueWith(raw.slice(CONT.length).trimEnd());
+      continue;
+    }
     const line = raw.trim();
+    continueWith = null;
     if (!line) continue;
     if (line.startsWith('# ')) {
       recipe.title = line.slice(2).trim();
@@ -428,6 +448,7 @@ export function parseRecipeText(text: string, previous: Recipe, labels: TextLabe
     }
     if (line.startsWith('## ')) {
       const heading = line.slice(3).trim().toLowerCase();
+      otherHeading = line.slice(3).trim();
       section =
         heading === labels.ingredients.toLowerCase()
           ? 'ingredients'
@@ -478,6 +499,7 @@ export function parseRecipeText(text: string, previous: Recipe, labels: TextLabe
         recipe.equipment = eq.split(',').map((e) => e.trim()).filter(Boolean);
       } else {
         description.push(line);
+        continueWith = (more) => description.push(more);
       }
     } else if (section === 'ingredients') {
       if (recipe.ingredientGroups.length === 0) recipe.ingredientGroups.push({ name: null, items: [] });
@@ -486,19 +508,41 @@ export function parseRecipeText(text: string, previous: Recipe, labels: TextLabe
     } else if (section === 'steps') {
       if (recipe.stepGroups.length === 0) recipe.stepGroups.push({ name: null, steps: [] });
       const stepText = line.replace(/^\d+[.)]\s*/, '').replace(/^[-•*]\s*/, '');
-      const step = prevSteps.get(stepText) ?? { text: stepText, method: null, temperature: null, duration: null, doneWhen: null };
-      recipe.stepGroups[recipe.stepGroups.length - 1]!.steps.push(step);
+      const group = recipe.stepGroups[recipe.stepGroups.length - 1]!;
+      group.steps.push({ text: stepText, method: null, temperature: null, duration: null, doneWhen: null });
+      const index = group.steps.length - 1;
+      // Look the step up again once its continuation lines are in, so unchanged steps keep their data.
+      const settle = () => {
+        const textNow = group.steps[index]!.text;
+        group.steps[index] = prevSteps.get(textNow) ?? { ...group.steps[index]!, text: textNow };
+      };
+      settle();
+      continueWith = (more) => {
+        group.steps[index] = { ...group.steps[index]!, text: `${group.steps[index]!.text}\n${more}` };
+        settle();
+      };
     } else if (section === 'notes') {
       const mk = prefix(line, labels.makeAhead);
       const st = prefix(line, labels.storage);
       const sv = prefix(line, labels.serving);
-      if (mk !== null) recipe.tips.makeAhead = mk || null;
-      else if (st !== null) recipe.tips.storage = st || null;
-      else if (sv !== null) recipe.tips.serving = sv || null;
-      else recipe.notes.push(line.replace(/^[-•*]\s*/, ''));
+      const tip = mk !== null ? 'makeAhead' : st !== null ? 'storage' : sv !== null ? 'serving' : null;
+      if (tip) {
+        recipe.tips[tip] = (mk ?? st ?? sv) || null;
+        continueWith = (more) => (recipe.tips[tip] = `${recipe.tips[tip] ?? ''}\n${more}`);
+      } else {
+        recipe.notes.push(line.replace(/^[-•*]\s*/, ''));
+        const index = recipe.notes.length - 1;
+        continueWith = (more) => (recipe.notes[index] = `${recipe.notes[index]}\n${more}`);
+      }
+    } else {
+      // A section the parser does not know: keep its lines as notes rather than lose them.
+      recipe.notes.push(otherHeading ? `${otherHeading}: ${line}` : line);
     }
   }
-  recipe.description = description.join('\n') || null;
+  recipe.description = description.join('\n').trim() || null;
+  const trimEnd = (s: string) => s.replace(/\s+$/, '');
+  recipe.notes = recipe.notes.map(trimEnd);
+  for (const g of recipe.stepGroups) g.steps = g.steps.map((s) => (s.text === trimEnd(s.text) ? s : { ...s, text: trimEnd(s.text) }));
   if (!yieldSeen) recipe.yield = [];
   if (!timeSeen) recipe.times = { active: null, waiting: [], note: null };
   if (!sourceSeen) recipe.source = { ...previous.source, label: null, url: null };
