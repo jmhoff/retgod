@@ -1,0 +1,57 @@
+{
+  "label": {
+    "text": "Ret eller spørg",
+    "context": "Hidden label of the prompt field"
+  },
+  "placeholder": {
+    "text": "Ret noget eller spørg …",
+    "context": "Placeholder of the prompt field at the bottom of a recipe"
+  },
+  "send": {
+    "text": "Send",
+    "context": "Button of the prompt field"
+  },
+  "thinking": {
+    "text": "Tænker …",
+    "context": "Shown while the AI works on the prompt"
+  },
+  "youAsked": {
+    "text": "Du spurgte: »{q}«",
+    "context": "Above the AI answer",
+    "variables": {
+      "q": "The question"
+    }
+  },
+  "saveAsNote": {
+    "text": "Gem som note",
+    "context": "Button: add the answer to the recipe notes"
+  },
+  "noteSaved": {
+    "text": "Svaret er gemt som en note",
+    "context": "Toast"
+  },
+  "proposalTitle": {
+    "text": "Forslag til ændring",
+    "context": "Heading of the proposal sheet"
+  },
+  "proposalHelp": {
+    "text": "Det nye er markeret; det overstregede forsvinder. Intet er gemt endnu.",
+    "context": "Explanation above the diff"
+  },
+  "accept": {
+    "text": "Gem ændringen",
+    "context": "Approve button"
+  },
+  "reject": {
+    "text": "Fortryd",
+    "context": "Discard button"
+  },
+  "accepted": {
+    "text": "Ændringen er gemt",
+    "context": "Toast after approving"
+  },
+  "noChange": {
+    "text": "Forslaget ændrede ingenting i opskriften.",
+    "context": "When the AI returned the same recipe"
+  }
+}

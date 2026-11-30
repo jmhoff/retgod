@@ -1,0 +1,44 @@
+{
+  "title": {
+    "text": "Share the recipe",
+    "context": "Heading of the share sheet"
+  },
+  "help": {
+    "text": "Anyone with the link can see the recipe and its photos – without logging in. The page always shows the newest version.",
+    "context": "Explanation in the share sheet"
+  },
+  "create": {
+    "text": "Create a share link",
+    "context": "Button when there is no link"
+  },
+  "createNew": {
+    "text": "Create a new link",
+    "context": "Button when a link exists"
+  },
+  "active": {
+    "text": "There is an active link from {date}. If you create a new one, the old one stops working.",
+    "context": "Status when a link exists (it cannot be shown again, only its hash is stored)",
+    "variables": {
+      "date": "Date"
+    }
+  },
+  "link": {
+    "text": "Share link",
+    "context": "Label of the link field"
+  },
+  "revoke": {
+    "text": "Withdraw the link",
+    "context": "Danger button"
+  },
+  "revoked": {
+    "text": "The link no longer works",
+    "context": "Toast"
+  },
+  "shareText": {
+    "text": "Here’s the recipe for {title}",
+    "context": "Text sent with the share link",
+    "variables": {
+      "title": "Recipe title"
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "label": {
+    "text": "Change or ask",
+    "context": "Hidden label of the prompt field"
+  },
+  "placeholder": {
+    "text": "Change something or ask …",
+    "context": "Placeholder of the prompt field at the bottom of a recipe"
+  },
+  "send": {
+    "text": "Send",
+    "context": "Button of the prompt field"
+  },
+  "thinking": {
+    "text": "Thinking …",
+    "context": "Shown while the AI works on the prompt"
+  },
+  "youAsked": {
+    "text": "You asked: “{q}”",
+    "context": "Above the AI answer",
+    "variables": {
+      "q": "The question"
+    }
+  },
+  "saveAsNote": {
+    "text": "Save as note",
+    "context": "Button: add the answer to the recipe notes"
+  },
+  "noteSaved": {
+    "text": "The answer has been saved as a note",
+    "context": "Toast"
+  },
+  "proposalTitle": {
+    "text": "Proposed change",
+    "context": "Heading of the proposal sheet"
+  },
+  "proposalHelp": {
+    "text": "New text is marked; struck-through text goes away. Nothing is saved yet.",
+    "context": "Explanation above the diff"
+  },
+  "accept": {
+    "text": "Save the change",
+    "context": "Approve button"
+  },
+  "reject": {
+    "text": "Discard",
+    "context": "Discard button"
+  },
+  "accepted": {
+    "text": "The change has been saved",
+    "context": "Toast after approving"
+  },
+  "noChange": {
+    "text": "The proposal changed nothing in the recipe.",
+    "context": "When the AI returned the same recipe"
+  }
+}

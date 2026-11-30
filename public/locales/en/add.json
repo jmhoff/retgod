@@ -1,0 +1,104 @@
+{
+  "title": {
+    "text": "New recipe",
+    "context": "Heading of the add-recipe page"
+  },
+  "target": {
+    "text": "To {name}",
+    "context": "Small line at the top: which collection the recipe goes into",
+    "variables": {
+      "name": "Collection name"
+    }
+  },
+  "intro": {
+    "text": "Paste the text as it is – from an email, a note or your head. We sort it into ingredients and steps.",
+    "context": "Intro on the add-recipe page"
+  },
+  "sourceLabel": {
+    "text": "Where is the recipe from?",
+    "context": "ARIA label of the source tabs"
+  },
+  "tabText": {
+    "text": "Text",
+    "context": "Tab: paste text"
+  },
+  "tabUrl": {
+    "text": "Link",
+    "context": "Tab: paste a web address"
+  },
+  "tabPhoto": {
+    "text": "Photo · soon",
+    "context": "Disabled tab: import from a photo comes later"
+  },
+  "textLabel": {
+    "text": "The recipe text",
+    "context": "Hidden label of the text area"
+  },
+  "textPlaceholder": {
+    "text": "Paste the recipe here …",
+    "context": "Placeholder of the text area"
+  },
+  "urlLabel": {
+    "text": "Web address",
+    "context": "Label of the link field"
+  },
+  "urlPlaceholder": {
+    "text": "https://…",
+    "context": "Placeholder of the link field"
+  },
+  "reassure": {
+    "text": "The original text is kept with the recipe, and nothing changes without you seeing it first.",
+    "context": "Reassurance under the input"
+  },
+  "read": {
+    "text": "Read the recipe",
+    "context": "Primary button: let the AI structure the recipe"
+  },
+  "working": {
+    "text": "Reading the recipe … this usually takes 10–30 seconds.",
+    "context": "Status while the AI works"
+  },
+  "writeYourself": {
+    "text": "Or write it yourself",
+    "context": "Link-style button: open the editor with a blank recipe"
+  },
+  "needText": {
+    "text": "Paste a recipe first.",
+    "context": "Error when the text area is empty"
+  },
+  "needUrl": {
+    "text": "Enter or paste a web address first.",
+    "context": "Error when the link field is empty"
+  },
+  "previewTitle": {
+    "text": "Here’s how it looks",
+    "context": "Heading of the import preview"
+  },
+  "previewIntro": {
+    "text": "Check it before you save. What the recipe leaves out is marked – it has not been guessed.",
+    "context": "Intro of the import preview"
+  },
+  "suggestions": {
+    "text": "Worth checking",
+    "context": "Heading of the AI suggestions box (things it did not change itself)"
+  },
+  "save": {
+    "text": "Save recipe",
+    "context": "Primary button in the preview"
+  },
+  "editText": {
+    "text": "Edit the text",
+    "context": "Button: open the editor on the proposal"
+  },
+  "restart": {
+    "text": "Start over",
+    "context": "Link-style button: back to the input"
+  },
+  "saved": {
+    "text": "“{title}” has been saved",
+    "context": "Toast after saving a new recipe",
+    "variables": {
+      "title": "Recipe title"
+    }
+  }
+}

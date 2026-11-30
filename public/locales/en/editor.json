@@ -1,0 +1,34 @@
+{
+  "title": {
+    "text": "Edit the recipe",
+    "context": "Heading of the editor"
+  },
+  "newTitle": {
+    "text": "Write the recipe",
+    "context": "Heading of the editor for a new recipe"
+  },
+  "help": {
+    "text": "The title goes after #. Sections start with ## and groups with ###. One ingredient or step per line.",
+    "context": "Help text above the editor"
+  },
+  "textLabel": {
+    "text": "The recipe as text",
+    "context": "Hidden label of the editor text area"
+  },
+  "tagsLabel": {
+    "text": "Tags",
+    "context": "Label of the tags field"
+  },
+  "tagsPlaceholder": {
+    "text": "E.g. Baking, Party (separate with commas)",
+    "context": "Placeholder of the tags field"
+  },
+  "needTitle": {
+    "text": "The recipe needs a title: write # and the title on the first line.",
+    "context": "Editor error"
+  },
+  "titlePlaceholder": {
+    "text": "Title",
+    "context": "Placeholder title in a blank recipe"
+  }
+}

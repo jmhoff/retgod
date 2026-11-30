@@ -1,0 +1,68 @@
+{
+  "searchLabel": {
+    "text": "Søg i opskrifter",
+    "context": "Hidden label of the search field"
+  },
+  "searchPlaceholder": {
+    "text": "Rabarber, sous vide, Brormand …",
+    "context": "Placeholder of the search field: examples of what can be searched"
+  },
+  "tagsLabel": {
+    "text": "Filtrér efter tag",
+    "context": "ARIA label of the tag chip row"
+  },
+  "all": {
+    "text": "Alle",
+    "context": "First chip: no tag filter"
+  },
+  "searchAll": {
+    "text": "Søg i alle dine samlinger",
+    "context": "Button under the search field"
+  },
+  "searchHere": {
+    "text": "Søg kun i {name}",
+    "context": "Button to go back to searching the current collection",
+    "variables": {
+      "name": "Collection name"
+    }
+  },
+  "noHits": {
+    "text": "Ingen opskrifter passer til »{q}«.",
+    "context": "Status when a search found nothing",
+    "variables": {
+      "q": "Search text"
+    }
+  },
+  "emptyTitle": {
+    "text": "Her kommer jeres opskrifter",
+    "context": "Heading of the empty recipe list"
+  },
+  "emptyText": {
+    "text": "Sæt den første ind fra en mail, en note eller nettet – eller skriv den selv.",
+    "context": "Text of the empty recipe list"
+  },
+  "addFirst": {
+    "text": "Tilføj den første",
+    "context": "Button on the empty recipe list"
+  },
+  "noCollectionTitle": {
+    "text": "Du er ikke med i nogen samling",
+    "context": "Heading when the user has no collections"
+  },
+  "noCollectionText": {
+    "text": "Opret en samling, eller bed om et invitationslink til en, der findes.",
+    "context": "Text when the user has no collections"
+  },
+  "newRecipe": {
+    "text": "Ny opskrift",
+    "context": "Floating button on the recipe list"
+  },
+  "noPhoto": {
+    "text": "Intet foto endnu",
+    "context": "On a recipe card or hero without a photo"
+  },
+  "loading": {
+    "text": "Henter opskrifter …",
+    "context": "Status while the list loads"
+  }
+}

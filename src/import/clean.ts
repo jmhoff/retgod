@@ -5,7 +5,8 @@
 export function cleanEmailText(text: string): string {
   const headerLine = /^\s*(fra|from|sendt|sent|til|to|cc|emne|subject|dato|date|svar|reply-to)\s*:/i;
   const noiseLine = /^\s*(skjul citeret tekst|vis citeret tekst|show quoted text|hide quoted text|sendt fra min \w+|sent from my \w+|get outlook for \w+|hent outlook til \w+)\s*$/i;
-  const wroteLine = /^\s*(den|on)\s.+(skrev|wrote)\s*:?\s*$/i;
+  // "Den 3. maj skrev Mor <mor@x.dk>:" / "On Mon, … wrote:"
+  const wroteLine = /^\s*(den|on)\s.+\b(skrev|wrote)\b.*:\s*$/i;
   const lines: string[] = [];
   for (const raw of text.replace(/\r\n?/g, '\n').split('\n')) {
     if (/^--\s*$/.test(raw)) break; // signature separator: the rest is signature

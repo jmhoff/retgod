@@ -1,0 +1,42 @@
+{
+  "title": {
+    "text": "Fotos",
+    "context": "Heading of the photos sheet"
+  },
+  "add": {
+    "text": "Tilføj fotos",
+    "context": "Button"
+  },
+  "makePrimary": {
+    "text": "Brug som forside",
+    "context": "Button on a photo"
+  },
+  "primary": {
+    "text": "Forside",
+    "context": "Badge on the cover photo"
+  },
+  "delete": {
+    "text": "Slet",
+    "context": "Button on a photo"
+  },
+  "deleteConfirmTitle": {
+    "text": "Slet fotoet?",
+    "context": "Confirmation heading"
+  },
+  "deleteConfirmMessage": {
+    "text": "Fotoet slettes for alle i samlingen.",
+    "context": "Confirmation text"
+  },
+  "deleted": {
+    "text": "Fotoet er slettet",
+    "context": "Toast"
+  },
+  "empty": {
+    "text": "Ingen fotos endnu. Tag det første, næste gang I laver retten.",
+    "context": "Empty photos sheet"
+  },
+  "unreadable": {
+    "text": "Billedet kunne ikke læses. Prøv et andet.",
+    "context": "Error when the browser cannot decode a picked image"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "title": {
+    "text": "Del opskriften",
+    "context": "Heading of the share sheet"
+  },
+  "help": {
+    "text": "Alle med linket kan se opskriften og dens fotos – uden at logge ind. Siden viser altid den nyeste udgave.",
+    "context": "Explanation in the share sheet"
+  },
+  "create": {
+    "text": "Lav et delingslink",
+    "context": "Button when there is no link"
+  },
+  "createNew": {
+    "text": "Lav et nyt link",
+    "context": "Button when a link exists"
+  },
+  "active": {
+    "text": "Der er et aktivt link fra {date}. Laver du et nyt, holder det gamle op med at virke.",
+    "context": "Status when a link exists (it cannot be shown again, only its hash is stored)",
+    "variables": {
+      "date": "Date"
+    }
+  },
+  "link": {
+    "text": "Delingslink",
+    "context": "Label of the link field"
+  },
+  "revoke": {
+    "text": "Træk linket tilbage",
+    "context": "Danger button"
+  },
+  "revoked": {
+    "text": "Linket virker ikke længere",
+    "context": "Toast"
+  },
+  "shareText": {
+    "text": "Her er opskriften på {title}",
+    "context": "Text sent with the share link",
+    "variables": {
+      "title": "Recipe title"
+    }
+  }
+}

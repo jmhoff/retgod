@@ -1,0 +1,68 @@
+{
+  "searchLabel": {
+    "text": "Search recipes",
+    "context": "Hidden label of the search field"
+  },
+  "searchPlaceholder": {
+    "text": "Rhubarb, sous vide, Grandma …",
+    "context": "Placeholder of the search field: examples of what can be searched"
+  },
+  "tagsLabel": {
+    "text": "Filter by tag",
+    "context": "ARIA label of the tag chip row"
+  },
+  "all": {
+    "text": "All",
+    "context": "First chip: no tag filter"
+  },
+  "searchAll": {
+    "text": "Search all your collections",
+    "context": "Button under the search field"
+  },
+  "searchHere": {
+    "text": "Search only in {name}",
+    "context": "Button to go back to searching the current collection",
+    "variables": {
+      "name": "Collection name"
+    }
+  },
+  "noHits": {
+    "text": "No recipes match “{q}”.",
+    "context": "Status when a search found nothing",
+    "variables": {
+      "q": "Search text"
+    }
+  },
+  "emptyTitle": {
+    "text": "Your recipes will live here",
+    "context": "Heading of the empty recipe list"
+  },
+  "emptyText": {
+    "text": "Add the first one from an email, a note or the web – or write it yourself.",
+    "context": "Text of the empty recipe list"
+  },
+  "addFirst": {
+    "text": "Add the first one",
+    "context": "Button on the empty recipe list"
+  },
+  "noCollectionTitle": {
+    "text": "You are not in any collection",
+    "context": "Heading when the user has no collections"
+  },
+  "noCollectionText": {
+    "text": "Create a collection, or ask for an invitation link to an existing one.",
+    "context": "Text when the user has no collections"
+  },
+  "newRecipe": {
+    "text": "New recipe",
+    "context": "Floating button on the recipe list"
+  },
+  "noPhoto": {
+    "text": "No photo yet",
+    "context": "On a recipe card or hero without a photo"
+  },
+  "loading": {
+    "text": "Loading recipes …",
+    "context": "Status while the list loads"
+  }
+}

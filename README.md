@@ -10,6 +10,7 @@ npm install
 npm run dev          # bygger, og starter Worker'en på http://localhost:8787
 npm run db:migrate   # migrationer på den lokale D1
 npm run typecheck && npm run lint && npm test
+npm run testset      # eksempelopskrifterne gennem den rigtige import (kræver wrangler login)
 ```
 
 Log ind lokalt med `ejer@retgod.test`: koden skrives i terminalen, hvor `npm run dev` kører

@@ -1,0 +1,226 @@
+{
+  "back": {
+    "text": "Back",
+    "context": "ARIA label of the back button on a recipe"
+  },
+  "addPhoto": {
+    "text": "Add photo",
+    "context": "ARIA label of the camera button"
+  },
+  "share": {
+    "text": "Share recipe",
+    "context": "ARIA label of the share button"
+  },
+  "more": {
+    "text": "More",
+    "context": "ARIA label and heading of the recipe actions sheet"
+  },
+  "edit": {
+    "text": "Edit the text",
+    "context": "Action: open the editor"
+  },
+  "photos": {
+    "text": "Photos",
+    "context": "Action: manage photos"
+  },
+  "history": {
+    "text": "History",
+    "context": "Action: see versions"
+  },
+  "source": {
+    "text": "The original text",
+    "context": "Action/heading: the raw import text"
+  },
+  "delete": {
+    "text": "Delete recipe",
+    "context": "Action: delete the recipe (creator only)"
+  },
+  "deleteConfirmTitle": {
+    "text": "Delete “{title}”?",
+    "context": "Confirmation heading",
+    "variables": {
+      "title": "Recipe title"
+    }
+  },
+  "deleteConfirmMessage": {
+    "text": "The recipe, all its versions and photos are deleted for everyone in the collection. This can’t be undone.",
+    "context": "Confirmation text"
+  },
+  "deleteConfirmOk": {
+    "text": "Delete the recipe",
+    "context": "Confirm button"
+  },
+  "deleted": {
+    "text": "The recipe has been deleted",
+    "context": "Toast after deleting"
+  },
+  "from": {
+    "text": "From {source}",
+    "context": "Meta line under the title: where the recipe is from",
+    "variables": {
+      "source": "Person, site or book"
+    }
+  },
+  "version": {
+    "text": "Version {version} · changed {date} by {name}",
+    "context": "Small print under the recipe",
+    "variables": {
+      "version": "Number",
+      "date": "Date",
+      "name": "Person"
+    }
+  },
+  "versionNoName": {
+    "text": "Version {version} · changed {date}",
+    "context": "Small print under the recipe when the person is unknown",
+    "variables": {
+      "version": "Number",
+      "date": "Date"
+    }
+  },
+  "saved": {
+    "text": "Saved",
+    "context": "Toast after saving a change"
+  },
+  "uploading": {
+    "text": "Uploading photos …",
+    "context": "Toast while photos upload"
+  },
+  "uploaded": {
+    "text": "The photo has been added",
+    "context": "Toast after a photo upload"
+  },
+  "photoAlt": {
+    "text": "Photo of {title}",
+    "context": "Alt text of recipe photos",
+    "variables": {
+      "title": "Recipe title"
+    }
+  },
+  "photoCount": {
+    "text": "Photo {n} of {total}",
+    "context": "Counter on the photo hero",
+    "variables": {
+      "n": "Current",
+      "total": "Total"
+    }
+  },
+  "sourceFromUrl": {
+    "text": "Fetched from {url} on {date}",
+    "context": "Meta line in the original-text sheet",
+    "variables": {
+      "url": "Web address",
+      "date": "Date"
+    }
+  },
+  "sourceFromText": {
+    "text": "Pasted on {date}",
+    "context": "Meta line in the original-text sheet",
+    "variables": {
+      "date": "Date"
+    }
+  },
+  "noSource": {
+    "text": "This recipe was written in the app, so there is no original text.",
+    "context": "When there is no import source"
+  },
+  "labels": {
+    "ingredients": {
+      "text": "Ingredients",
+      "context": "Recipe label \"ingredients\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "steps": {
+      "text": "Method",
+      "context": "Recipe label \"steps\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "notes": {
+      "text": "Notes",
+      "context": "Recipe label \"notes\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "note": {
+      "text": "Note",
+      "context": "Recipe label \"note\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "tips": {
+      "text": "Tips",
+      "context": "Recipe label \"tips\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "makeAhead": {
+      "text": "Make ahead",
+      "context": "Recipe label \"makeAhead\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "storage": {
+      "text": "Storage",
+      "context": "Recipe label \"storage\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "serving": {
+      "text": "Serving",
+      "context": "Recipe label \"serving\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "gaps": {
+      "text": "Not in the recipe",
+      "context": "Recipe label \"gaps\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "equipment": {
+      "text": "Equipment",
+      "context": "Recipe label \"equipment\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "approx": {
+      "text": "about",
+      "context": "Recipe label \"approx\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "doneWhen": {
+      "text": "Done when",
+      "context": "Recipe label \"doneWhen\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "source": {
+      "text": "Source",
+      "context": "Recipe label \"source\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "yield": {
+      "text": "Makes",
+      "context": "Recipe label \"yield\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "time": {
+      "text": "Time",
+      "context": "Recipe label \"time\" (view, editor headings and lines – keep it short, no colon)"
+    }
+  },
+  "durations": {
+    "minute": {
+      "text": "{n} min",
+      "context": "Duration word (minute); {n} is the number",
+      "variables": {
+        "n": "Number"
+      }
+    },
+    "hour": {
+      "text": "{n} hour",
+      "context": "Duration word (hour); {n} is the number",
+      "variables": {
+        "n": "Number"
+      }
+    },
+    "hours": {
+      "text": "{n} hours",
+      "context": "Duration word (hours); {n} is the number",
+      "variables": {
+        "n": "Number"
+      }
+    },
+    "day": {
+      "text": "{n} day",
+      "context": "Duration word (day); {n} is the number",
+      "variables": {
+        "n": "Number"
+      }
+    },
+    "days": {
+      "text": "{n} days",
+      "context": "Duration word (days); {n} is the number",
+      "variables": {
+        "n": "Number"
+      }
+    }
+  }
+}

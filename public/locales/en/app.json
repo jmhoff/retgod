@@ -11,19 +11,15 @@
     "text": "Loading …",
     "context": "Shown while the app loads"
   },
-  "emptyTitle": {
-    "text": "Your recipes will live here",
-    "context": "Heading of the empty recipe list"
-  },
-  "comingSoon": {
-    "text": "We're still building. Soon you can add your recipes here.",
-    "context": "Placeholder under the empty-list heading until recipes exist"
-  },
   "previewBuild": {
     "text": "Preview · built {time}",
     "context": "Footer note shown only on the preview environment",
     "variables": {
       "time": "Date and time of the last commit"
     }
+  },
+  "brand": {
+    "text": "Ret godt.",
+    "context": "Big brand heading on the recipe list (with the full stop, as in the design). Not translated."
   }
 }

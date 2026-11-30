@@ -67,23 +67,154 @@
   </section>
 
   <!-- The app -->
-  <section id="screen-app" class="screen" hidden>
-    <header class="app-bar">
-      <button id="btn-collections" class="collection-switch" type="button" aria-haspopup="dialog">
-        <span id="current-collection-name" class="collection-switch-name"></span>
-        <span class="icon" data-icon="chevron"></span>
-      </button>
-      <button id="btn-account" class="icon-btn" type="button" aria-haspopup="dialog" data-i18n-aria-label="account.open">
-        <span class="icon" data-icon="person"></span>
-      </button>
-    </header>
-    <main class="app-main">
-      <div class="empty">
-        <h2 class="title" data-i18n="app.emptyTitle"></h2>
-        <p class="muted" data-i18n="app.comingSoon"></p>
-        <button id="btn-invite-empty" class="btn btn-secondary" type="button" data-i18n="collections.inviteSomeone"></button>
+  <section id="screen-app" class="screen screen-app" hidden>
+
+    <!-- List -->
+    <div id="view-list" class="view">
+      <header class="list-header">
+        <h1 class="brand-big" data-i18n="app.brand"></h1>
+        <div class="list-header-actions">
+          <button id="btn-collections" class="pill" type="button" aria-haspopup="dialog">
+            <span id="current-collection-name" class="pill-text"></span>
+            <span class="icon" data-icon="chevron"></span>
+          </button>
+          <button id="btn-account" class="icon-btn" type="button" aria-haspopup="dialog" data-i18n-aria-label="account.open">
+            <span class="icon" data-icon="person"></span>
+          </button>
+        </div>
+      </header>
+
+      <div id="list-tools" class="list-tools">
+        <label class="search">
+          <span class="icon" data-icon="search"></span>
+          <span class="visually-hidden" data-i18n="list.searchLabel"></span>
+          <input id="search-input" type="search" autocomplete="off" enterkeyhint="search" data-i18n-placeholder="list.searchPlaceholder">
+        </label>
+        <div id="tag-chips" class="chips" role="group" data-i18n-aria-label="list.tagsLabel"></div>
+        <button id="btn-search-all" class="btn btn-secondary btn-small" type="button" hidden></button>
       </div>
-    </main>
+
+      <p id="list-status" class="muted list-status" role="status"></p>
+      <div id="recipe-grid" class="recipe-grid"></div>
+
+      <div id="list-empty" class="empty" hidden>
+        <h2 class="title" data-i18n="list.emptyTitle"></h2>
+        <p class="muted" data-i18n="list.emptyText"></p>
+        <div class="row">
+          <a class="btn btn-primary" href="/ny" data-link data-i18n="list.addFirst"></a>
+          <button id="btn-invite-empty" class="btn btn-secondary" type="button" data-i18n="collections.inviteSomeone"></button>
+        </div>
+      </div>
+
+      <div id="no-collection" class="empty" hidden>
+        <h2 class="title" data-i18n="list.noCollectionTitle"></h2>
+        <p class="muted" data-i18n="list.noCollectionText"></p>
+        <button id="btn-create-first-collection" class="btn btn-primary" type="button" data-i18n="collections.create"></button>
+      </div>
+
+      <a id="btn-new-recipe" class="fab" href="/ny" data-link>
+        <span class="icon" data-icon="plus"></span>
+        <span data-i18n="list.newRecipe"></span>
+      </a>
+    </div>
+
+    <!-- New recipe: paste text or a link, read it, check it, save it -->
+    <div id="view-add" class="view" hidden>
+      <header class="add-header">
+        <a class="icon-btn icon-btn-filled" href="/" data-link data-back data-i18n-aria-label="common.close"><span class="icon" data-icon="close"></span></a>
+        <span id="add-target" class="muted"></span>
+        <span class="icon-btn-spacer"></span>
+      </header>
+
+      <div id="add-input" class="stack">
+        <h1 class="page-title" data-i18n="add.title"></h1>
+        <p class="muted" data-i18n="add.intro"></p>
+        <div class="segmented" role="tablist" data-i18n-aria-label="add.sourceLabel">
+          <button id="tab-text" class="segment" role="tab" type="button" aria-selected="true" aria-controls="panel-text" data-i18n="add.tabText"></button>
+          <button id="tab-url" class="segment" role="tab" type="button" aria-selected="false" aria-controls="panel-url" data-i18n="add.tabUrl"></button>
+          <button class="segment" role="tab" type="button" aria-selected="false" disabled data-i18n="add.tabPhoto"></button>
+        </div>
+        <label id="panel-text" class="field" role="tabpanel">
+          <span class="visually-hidden" data-i18n="add.textLabel"></span>
+          <textarea id="import-text" class="import-text" rows="12" data-i18n-placeholder="add.textPlaceholder"></textarea>
+        </label>
+        <label id="panel-url" class="field" role="tabpanel" hidden>
+          <span class="field-label" data-i18n="add.urlLabel"></span>
+          <input id="import-url" type="url" inputmode="url" autocomplete="off" data-i18n-placeholder="add.urlPlaceholder">
+        </label>
+        <p class="reassure"><span class="icon" data-icon="shield"></span><span data-i18n="add.reassure"></span></p>
+        <p id="add-error" class="form-error" role="alert"></p>
+        <button id="btn-import" class="btn btn-primary btn-wide" type="button" data-i18n="add.read"></button>
+        <p id="add-working" class="muted" role="status" hidden data-i18n="add.working"></p>
+        <button id="btn-write-yourself" class="btn btn-link" type="button" data-i18n="add.writeYourself"></button>
+      </div>
+
+      <div id="add-preview" class="stack" hidden>
+        <h1 class="page-title" data-i18n="add.previewTitle"></h1>
+        <p class="muted" data-i18n="add.previewIntro"></p>
+        <div id="add-suggestions" class="notice" hidden>
+          <p class="note-label" data-i18n="add.suggestions"></p>
+          <ul id="add-suggestion-list"></ul>
+        </div>
+        <article class="preview-card">
+          <h2 id="preview-title" class="recipe-title"></h2>
+          <div id="preview-body" class="recipe-body"></div>
+        </article>
+        <label class="field">
+          <span class="field-label" data-i18n="editor.tagsLabel"></span>
+          <input id="preview-tags" type="text" autocomplete="off" data-i18n-placeholder="editor.tagsPlaceholder">
+        </label>
+        <p id="preview-error" class="form-error" role="alert"></p>
+        <button id="btn-save-import" class="btn btn-primary btn-wide" type="button" data-i18n="add.save"></button>
+        <div class="row">
+          <button id="btn-edit-import" class="btn btn-secondary" type="button" data-i18n="add.editText"></button>
+          <button id="btn-restart-import" class="btn btn-link" type="button" data-i18n="add.restart"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- One recipe -->
+    <div id="view-recipe" class="view view-recipe" hidden>
+      <div class="hero">
+        <div id="recipe-hero" class="hero-track"></div>
+        <div class="hero-actions">
+          <a class="icon-btn icon-btn-filled" href="/" data-link data-back data-i18n-aria-label="recipe.back"><span class="icon" data-icon="back"></span></a>
+          <div class="row">
+            <label class="icon-btn icon-btn-filled" data-i18n-aria-label="recipe.addPhoto">
+              <span class="icon" data-icon="camera"></span>
+              <input id="photo-input" class="visually-hidden" type="file" accept="image/*" multiple>
+            </label>
+            <button id="btn-share" class="icon-btn icon-btn-filled" type="button" aria-haspopup="dialog" data-i18n-aria-label="recipe.share"><span class="icon" data-icon="share"></span></button>
+            <button id="btn-recipe-menu" class="icon-btn icon-btn-filled" type="button" aria-haspopup="dialog" data-i18n-aria-label="recipe.more"><span class="icon" data-icon="more"></span></button>
+          </div>
+        </div>
+        <p id="hero-count" class="hero-count" hidden></p>
+      </div>
+
+      <article class="recipe-page">
+        <h1 id="recipe-title" class="recipe-title"></h1>
+        <p id="recipe-meta" class="muted recipe-meta"></p>
+        <div id="recipe-body" class="recipe-body"></div>
+        <p id="recipe-version" class="hint recipe-version"></p>
+
+        <div id="ask-answer" class="answer-card" hidden aria-live="polite">
+          <p id="ask-question" class="hint"></p>
+          <p id="ask-text"></p>
+          <div class="row">
+            <button id="btn-answer-note" class="btn btn-primary" type="button" data-i18n="ask.saveAsNote"></button>
+            <button id="btn-answer-close" class="btn btn-secondary" type="button" data-i18n="common.close"></button>
+          </div>
+        </div>
+      </article>
+
+      <form id="form-ask" class="ask-bar" novalidate>
+        <label class="ask-field">
+          <span class="visually-hidden" data-i18n="ask.label"></span>
+          <input id="ask-input" type="text" autocomplete="off" enterkeyhint="send" maxlength="2000" data-i18n-placeholder="ask.placeholder">
+        </label>
+        <button class="btn btn-primary" type="submit" data-i18n="ask.send"></button>
+      </form>
+    </div>
   </section>
 
   <footer class="app-footer">
@@ -145,6 +276,7 @@
       </form>
       <p id="active-invites" class="hint"></p>
       <button id="btn-revoke-invites" class="btn btn-danger" type="button" data-i18n="collections.revokeInvites"></button>
+      <button id="btn-delete-collection" class="btn btn-danger" type="button" data-i18n="collections.delete"></button>
     </div>
   </dialog>
 
@@ -163,6 +295,121 @@
       <button class="btn btn-secondary" type="submit" data-i18n="common.save"></button>
     </form>
     <button id="btn-logout" class="btn btn-danger" type="button" data-i18n="account.logout"></button>
+  </dialog>
+
+
+  <!-- Recipe: more actions -->
+  <dialog id="dlg-recipe-menu" class="sheet" aria-labelledby="dlg-recipe-menu-title">
+    <div class="sheet-head">
+      <h2 id="dlg-recipe-menu-title" data-i18n="recipe.more"></h2>
+      <button class="icon-btn" type="button" data-close data-i18n-aria-label="common.close"><span class="icon" data-icon="close"></span></button>
+    </div>
+    <ul class="list">
+      <li><button id="menu-edit" class="list-button" type="button" data-i18n="recipe.edit"></button></li>
+      <li><button id="menu-photos" class="list-button" type="button" data-i18n="recipe.photos"></button></li>
+      <li><button id="menu-history" class="list-button" type="button" data-i18n="recipe.history"></button></li>
+      <li><button id="menu-source" class="list-button" type="button" data-i18n="recipe.source"></button></li>
+      <li><button id="menu-delete" class="list-button list-button-danger" type="button" data-i18n="recipe.delete"></button></li>
+    </ul>
+  </dialog>
+
+  <!-- Editor: the recipe as text -->
+  <dialog id="dlg-editor" class="sheet sheet-tall" aria-labelledby="dlg-editor-title">
+    <div class="sheet-head">
+      <h2 id="dlg-editor-title" data-i18n="editor.title"></h2>
+      <button class="icon-btn" type="button" data-close data-i18n-aria-label="common.close"><span class="icon" data-icon="close"></span></button>
+    </div>
+    <p class="hint" data-i18n="editor.help"></p>
+    <label class="field">
+      <span class="visually-hidden" data-i18n="editor.textLabel"></span>
+      <textarea id="editor-text" class="editor-text" rows="18" spellcheck="true"></textarea>
+    </label>
+    <label id="editor-tags-field" class="field">
+      <span class="field-label" data-i18n="editor.tagsLabel"></span>
+      <input id="editor-tags" type="text" autocomplete="off" data-i18n-placeholder="editor.tagsPlaceholder">
+    </label>
+    <p id="editor-error" class="form-error" role="alert"></p>
+    <div class="row">
+      <button id="btn-editor-save" class="btn btn-primary" type="button" data-i18n="common.save"></button>
+      <button class="btn btn-secondary" type="button" data-close data-i18n="common.cancel"></button>
+    </div>
+  </dialog>
+
+  <!-- Proposed change from the prompt field -->
+  <dialog id="dlg-proposal" class="sheet sheet-tall" aria-labelledby="dlg-proposal-title">
+    <div class="sheet-head">
+      <h2 id="dlg-proposal-title" data-i18n="ask.proposalTitle"></h2>
+      <button class="icon-btn" type="button" data-close data-i18n-aria-label="common.close"><span class="icon" data-icon="close"></span></button>
+    </div>
+    <p id="proposal-summary"></p>
+    <p class="hint" data-i18n="ask.proposalHelp"></p>
+    <div id="proposal-diff" class="diff"></div>
+    <div class="row">
+      <button id="btn-proposal-accept" class="btn btn-primary" type="button" data-i18n="ask.accept"></button>
+      <button class="btn btn-secondary" type="button" data-close data-i18n="ask.reject"></button>
+    </div>
+  </dialog>
+
+  <!-- History -->
+  <dialog id="dlg-history" class="sheet sheet-tall" aria-labelledby="dlg-history-title">
+    <div class="sheet-head">
+      <h2 id="dlg-history-title" data-i18n="history.title"></h2>
+      <button class="icon-btn" type="button" data-close data-i18n-aria-label="common.close"><span class="icon" data-icon="close"></span></button>
+    </div>
+    <ul id="history-list" class="list"></ul>
+    <div id="history-version" class="stack" hidden>
+      <h3 id="history-version-title" class="section-title"></h3>
+      <div id="history-diff" class="diff"></div>
+      <div class="row">
+        <button id="btn-restore" class="btn btn-primary" type="button" data-i18n="history.restore"></button>
+        <button id="btn-history-back" class="btn btn-secondary" type="button" data-i18n="history.back"></button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Photos -->
+  <dialog id="dlg-photos" class="sheet sheet-tall" aria-labelledby="dlg-photos-title">
+    <div class="sheet-head">
+      <h2 id="dlg-photos-title" data-i18n="photos.title"></h2>
+      <button class="icon-btn" type="button" data-close data-i18n-aria-label="common.close"><span class="icon" data-icon="close"></span></button>
+    </div>
+    <ul id="photo-grid" class="photo-grid"></ul>
+    <label class="btn btn-primary btn-wide">
+      <span data-i18n="photos.add"></span>
+      <input id="photo-input-sheet" class="visually-hidden" type="file" accept="image/*" multiple>
+    </label>
+  </dialog>
+
+  <!-- Share link -->
+  <dialog id="dlg-share" class="sheet" aria-labelledby="dlg-share-title">
+    <div class="sheet-head">
+      <h2 id="dlg-share-title" data-i18n="share.title"></h2>
+      <button class="icon-btn" type="button" data-close data-i18n-aria-label="common.close"><span class="icon" data-icon="close"></span></button>
+    </div>
+    <p class="hint" data-i18n="share.help"></p>
+    <p id="share-status" class="notice" hidden></p>
+    <button id="btn-share-create" class="btn btn-primary" type="button"></button>
+    <div id="share-result" class="stack" hidden>
+      <label class="field">
+        <span class="field-label" data-i18n="share.link"></span>
+        <input id="share-url" type="text" readonly>
+      </label>
+      <div class="row">
+        <button id="btn-share-send" class="btn btn-primary" type="button" data-i18n="collections.share"></button>
+        <button id="btn-share-copy" class="btn btn-secondary" type="button" data-i18n="collections.copy"></button>
+      </div>
+    </div>
+    <button id="btn-share-revoke" class="btn btn-danger" type="button" hidden data-i18n="share.revoke"></button>
+  </dialog>
+
+  <!-- The original import text -->
+  <dialog id="dlg-source" class="sheet sheet-tall" aria-labelledby="dlg-source-title">
+    <div class="sheet-head">
+      <h2 id="dlg-source-title" data-i18n="recipe.source"></h2>
+      <button class="icon-btn" type="button" data-close data-i18n-aria-label="common.close"><span class="icon" data-icon="close"></span></button>
+    </div>
+    <p id="source-meta" class="hint"></p>
+    <pre id="source-text" class="source-text"></pre>
   </dialog>
 
   <!-- Confirmation (never confirm()) -->

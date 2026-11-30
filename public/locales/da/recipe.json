@@ -1,0 +1,226 @@
+{
+  "back": {
+    "text": "Tilbage",
+    "context": "ARIA label of the back button on a recipe"
+  },
+  "addPhoto": {
+    "text": "Tilføj foto",
+    "context": "ARIA label of the camera button"
+  },
+  "share": {
+    "text": "Del opskrift",
+    "context": "ARIA label of the share button"
+  },
+  "more": {
+    "text": "Mere",
+    "context": "ARIA label and heading of the recipe actions sheet"
+  },
+  "edit": {
+    "text": "Ret i teksten",
+    "context": "Action: open the editor"
+  },
+  "photos": {
+    "text": "Fotos",
+    "context": "Action: manage photos"
+  },
+  "history": {
+    "text": "Historik",
+    "context": "Action: see versions"
+  },
+  "source": {
+    "text": "Den oprindelige tekst",
+    "context": "Action/heading: the raw import text"
+  },
+  "delete": {
+    "text": "Slet opskrift",
+    "context": "Action: delete the recipe (creator only)"
+  },
+  "deleteConfirmTitle": {
+    "text": "Slet »{title}«?",
+    "context": "Confirmation heading",
+    "variables": {
+      "title": "Recipe title"
+    }
+  },
+  "deleteConfirmMessage": {
+    "text": "Opskriften, alle dens versioner og fotos slettes for alle i samlingen. Det kan ikke fortrydes.",
+    "context": "Confirmation text"
+  },
+  "deleteConfirmOk": {
+    "text": "Slet opskriften",
+    "context": "Confirm button"
+  },
+  "deleted": {
+    "text": "Opskriften er slettet",
+    "context": "Toast after deleting"
+  },
+  "from": {
+    "text": "Fra {source}",
+    "context": "Meta line under the title: where the recipe is from",
+    "variables": {
+      "source": "Person, site or book"
+    }
+  },
+  "version": {
+    "text": "Version {version} · rettet {date} af {name}",
+    "context": "Small print under the recipe",
+    "variables": {
+      "version": "Number",
+      "date": "Date",
+      "name": "Person"
+    }
+  },
+  "versionNoName": {
+    "text": "Version {version} · rettet {date}",
+    "context": "Small print under the recipe when the person is unknown",
+    "variables": {
+      "version": "Number",
+      "date": "Date"
+    }
+  },
+  "saved": {
+    "text": "Gemt",
+    "context": "Toast after saving a change"
+  },
+  "uploading": {
+    "text": "Lægger fotos op …",
+    "context": "Toast while photos upload"
+  },
+  "uploaded": {
+    "text": "Fotoet er lagt op",
+    "context": "Toast after a photo upload"
+  },
+  "photoAlt": {
+    "text": "Foto af {title}",
+    "context": "Alt text of recipe photos",
+    "variables": {
+      "title": "Recipe title"
+    }
+  },
+  "photoCount": {
+    "text": "Foto {n} af {total}",
+    "context": "Counter on the photo hero",
+    "variables": {
+      "n": "Current",
+      "total": "Total"
+    }
+  },
+  "sourceFromUrl": {
+    "text": "Hentet fra {url} den {date}",
+    "context": "Meta line in the original-text sheet",
+    "variables": {
+      "url": "Web address",
+      "date": "Date"
+    }
+  },
+  "sourceFromText": {
+    "text": "Sat ind den {date}",
+    "context": "Meta line in the original-text sheet",
+    "variables": {
+      "date": "Date"
+    }
+  },
+  "noSource": {
+    "text": "Opskriften er skrevet direkte i appen, så der er ingen oprindelig tekst.",
+    "context": "When there is no import source"
+  },
+  "labels": {
+    "ingredients": {
+      "text": "Ingredienser",
+      "context": "Recipe label \"ingredients\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "steps": {
+      "text": "Sådan gør du",
+      "context": "Recipe label \"steps\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "notes": {
+      "text": "Noter",
+      "context": "Recipe label \"notes\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "note": {
+      "text": "Note",
+      "context": "Recipe label \"note\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "tips": {
+      "text": "Gode råd",
+      "context": "Recipe label \"tips\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "makeAhead": {
+      "text": "Kan laves i forvejen",
+      "context": "Recipe label \"makeAhead\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "storage": {
+      "text": "Opbevaring",
+      "context": "Recipe label \"storage\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "serving": {
+      "text": "Servering",
+      "context": "Recipe label \"serving\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "gaps": {
+      "text": "Det står der ikke",
+      "context": "Recipe label \"gaps\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "equipment": {
+      "text": "Udstyr",
+      "context": "Recipe label \"equipment\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "approx": {
+      "text": "ca.",
+      "context": "Recipe label \"approx\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "doneWhen": {
+      "text": "Færdig når",
+      "context": "Recipe label \"doneWhen\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "source": {
+      "text": "Kilde",
+      "context": "Recipe label \"source\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "yield": {
+      "text": "Giver",
+      "context": "Recipe label \"yield\" (view, editor headings and lines – keep it short, no colon)"
+    },
+    "time": {
+      "text": "Tid",
+      "context": "Recipe label \"time\" (view, editor headings and lines – keep it short, no colon)"
+    }
+  },
+  "durations": {
+    "minute": {
+      "text": "{n} min",
+      "context": "Duration word (minute); {n} is the number",
+      "variables": {
+        "n": "Number"
+      }
+    },
+    "hour": {
+      "text": "{n} time",
+      "context": "Duration word (hour); {n} is the number",
+      "variables": {
+        "n": "Number"
+      }
+    },
+    "hours": {
+      "text": "{n} timer",
+      "context": "Duration word (hours); {n} is the number",
+      "variables": {
+        "n": "Number"
+      }
+    },
+    "day": {
+      "text": "{n} døgn",
+      "context": "Duration word (day); {n} is the number",
+      "variables": {
+        "n": "Number"
+      }
+    },
+    "days": {
+      "text": "{n} døgn",
+      "context": "Duration word (days); {n} is the number",
+      "variables": {
+        "n": "Number"
+      }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "title": {
+    "text": "Historik",
+    "context": "Heading of the history sheet"
+  },
+  "entry": {
+    "text": "Version {version}",
+    "context": "Title of a history entry",
+    "variables": {
+      "version": "Number"
+    }
+  },
+  "current": {
+    "text": "Den nuværende",
+    "context": "Badge on the newest version"
+  },
+  "meta": {
+    "text": "{kind} · {date}",
+    "context": "Meta line of a history entry",
+    "variables": {
+      "kind": "How it came about",
+      "date": "Date"
+    }
+  },
+  "metaBy": {
+    "text": "{kind} · {date} · {name}",
+    "context": "Meta line with the person",
+    "variables": {
+      "kind": "How it came about",
+      "date": "Date",
+      "name": "Person"
+    }
+  },
+  "kind_import": {
+    "text": "Lagt ind",
+    "context": "Version kind: imported"
+  },
+  "kind_manual": {
+    "text": "Rettet i teksten",
+    "context": "Version kind: manual edit"
+  },
+  "kind_prompt": {
+    "text": "Rettet med en besked",
+    "context": "Version kind: via the prompt field"
+  },
+  "kind_restore": {
+    "text": "Gendannet",
+    "context": "Version kind: restored from an older version"
+  },
+  "compare": {
+    "text": "Sådan adskiller version {version} sig fra den nuværende",
+    "context": "Heading over a version diff",
+    "variables": {
+      "version": "Number"
+    }
+  },
+  "same": {
+    "text": "Den er magen til den nuværende.",
+    "context": "When a version equals the current one"
+  },
+  "restore": {
+    "text": "Gendan denne version",
+    "context": "Button"
+  },
+  "back": {
+    "text": "Tilbage til listen",
+    "context": "Button"
+  },
+  "restored": {
+    "text": "Version {version} er gendannet",
+    "context": "Toast",
+    "variables": {
+      "version": "Number"
+    }
+  }
+}

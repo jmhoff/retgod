@@ -155,5 +155,31 @@
   "unnamed": {
     "text": "No name yet",
     "context": "Shown in the member list for a member who has not set a name"
+  },
+  "delete": {
+    "text": "Delete the collection",
+    "context": "Danger button for owners"
+  },
+  "deleteConfirmTitle": {
+    "text": "Delete “{name}”?",
+    "context": "Confirmation heading",
+    "variables": {
+      "name": "Collection name"
+    }
+  },
+  "deleteConfirmMessage": {
+    "text": "Every recipe, photo and invitation in the collection is deleted – for the other members too. This can’t be undone.",
+    "context": "Confirmation text"
+  },
+  "deleteConfirmOk": {
+    "text": "Delete for good",
+    "context": "Confirm button"
+  },
+  "deleted": {
+    "text": "“{name}” has been deleted",
+    "context": "Toast",
+    "variables": {
+      "name": "Collection name"
+    }
   }
 }

@@ -1,0 +1,42 @@
+{
+  "title": {
+    "text": "Photos",
+    "context": "Heading of the photos sheet"
+  },
+  "add": {
+    "text": "Add photos",
+    "context": "Button"
+  },
+  "makePrimary": {
+    "text": "Use as cover",
+    "context": "Button on a photo"
+  },
+  "primary": {
+    "text": "Cover",
+    "context": "Badge on the cover photo"
+  },
+  "delete": {
+    "text": "Delete",
+    "context": "Button on a photo"
+  },
+  "deleteConfirmTitle": {
+    "text": "Delete the photo?",
+    "context": "Confirmation heading"
+  },
+  "deleteConfirmMessage": {
+    "text": "The photo is deleted for everyone in the collection.",
+    "context": "Confirmation text"
+  },
+  "deleted": {
+    "text": "The photo has been deleted",
+    "context": "Toast"
+  },
+  "empty": {
+    "text": "No photos yet. Take the first one next time you make it.",
+    "context": "Empty photos sheet"
+  },
+  "unreadable": {
+    "text": "The image could not be read. Try another one.",
+    "context": "Error when the browser cannot decode a picked image"
+  }
+}

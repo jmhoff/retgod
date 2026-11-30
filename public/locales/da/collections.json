@@ -155,5 +155,31 @@
   "unnamed": {
     "text": "Uden navn",
     "context": "Shown in the member list for a member who has not set a name"
+  },
+  "delete": {
+    "text": "Slet samlingen",
+    "context": "Danger button for owners"
+  },
+  "deleteConfirmTitle": {
+    "text": "Slet »{name}«?",
+    "context": "Confirmation heading",
+    "variables": {
+      "name": "Collection name"
+    }
+  },
+  "deleteConfirmMessage": {
+    "text": "Alle opskrifter, fotos og invitationer i samlingen slettes – også for de andre medlemmer. Det kan ikke fortrydes.",
+    "context": "Confirmation text"
+  },
+  "deleteConfirmOk": {
+    "text": "Slet for altid",
+    "context": "Confirm button"
+  },
+  "deleted": {
+    "text": "»{name}« er slettet",
+    "context": "Toast",
+    "variables": {
+      "name": "Collection name"
+    }
   }
 }

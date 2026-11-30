@@ -1,0 +1,104 @@
+{
+  "title": {
+    "text": "Ny opskrift",
+    "context": "Heading of the add-recipe page"
+  },
+  "target": {
+    "text": "Til {name}",
+    "context": "Small line at the top: which collection the recipe goes into",
+    "variables": {
+      "name": "Collection name"
+    }
+  },
+  "intro": {
+    "text": "Sæt teksten ind, som den er – fra en mail, en note eller hovedet. Vi sorterer den i ingredienser og trin.",
+    "context": "Intro on the add-recipe page"
+  },
+  "sourceLabel": {
+    "text": "Hvor kommer opskriften fra?",
+    "context": "ARIA label of the source tabs"
+  },
+  "tabText": {
+    "text": "Tekst",
+    "context": "Tab: paste text"
+  },
+  "tabUrl": {
+    "text": "Link",
+    "context": "Tab: paste a web address"
+  },
+  "tabPhoto": {
+    "text": "Foto · snart",
+    "context": "Disabled tab: import from a photo comes later"
+  },
+  "textLabel": {
+    "text": "Opskriftens tekst",
+    "context": "Hidden label of the text area"
+  },
+  "textPlaceholder": {
+    "text": "Sæt opskriften ind her …",
+    "context": "Placeholder of the text area"
+  },
+  "urlLabel": {
+    "text": "Webadresse",
+    "context": "Label of the link field"
+  },
+  "urlPlaceholder": {
+    "text": "https://…",
+    "context": "Placeholder of the link field"
+  },
+  "reassure": {
+    "text": "Den oprindelige tekst gemmes ved opskriften, og intet bliver ændret, uden at du ser det først.",
+    "context": "Reassurance under the input"
+  },
+  "read": {
+    "text": "Læs opskriften",
+    "context": "Primary button: let the AI structure the recipe"
+  },
+  "working": {
+    "text": "Læser opskriften … det tager typisk 10–30 sekunder.",
+    "context": "Status while the AI works"
+  },
+  "writeYourself": {
+    "text": "Eller skriv den selv",
+    "context": "Link-style button: open the editor with a blank recipe"
+  },
+  "needText": {
+    "text": "Sæt en opskrift ind først.",
+    "context": "Error when the text area is empty"
+  },
+  "needUrl": {
+    "text": "Skriv eller sæt en webadresse ind først.",
+    "context": "Error when the link field is empty"
+  },
+  "previewTitle": {
+    "text": "Sådan ser den ud",
+    "context": "Heading of the import preview"
+  },
+  "previewIntro": {
+    "text": "Tjek den, før du gemmer. Det, der mangler i opskriften, er markeret – det er ikke gættet.",
+    "context": "Intro of the import preview"
+  },
+  "suggestions": {
+    "text": "Værd at tjekke",
+    "context": "Heading of the AI suggestions box (things it did not change itself)"
+  },
+  "save": {
+    "text": "Gem opskrift",
+    "context": "Primary button in the preview"
+  },
+  "editText": {
+    "text": "Ret i teksten",
+    "context": "Button: open the editor on the proposal"
+  },
+  "restart": {
+    "text": "Start forfra",
+    "context": "Link-style button: back to the input"
+  },
+  "saved": {
+    "text": "»{title}« er gemt",
+    "context": "Toast after saving a new recipe",
+    "variables": {
+      "title": "Recipe title"
+    }
+  }
+}

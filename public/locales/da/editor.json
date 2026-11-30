@@ -1,0 +1,34 @@
+{
+  "title": {
+    "text": "Ret opskriften",
+    "context": "Heading of the editor"
+  },
+  "newTitle": {
+    "text": "Skriv opskriften",
+    "context": "Heading of the editor for a new recipe"
+  },
+  "help": {
+    "text": "Titlen står efter #. Afsnit begynder med ## og grupper med ###. Én ingrediens eller ét trin pr. linje.",
+    "context": "Help text above the editor"
+  },
+  "textLabel": {
+    "text": "Opskriften som tekst",
+    "context": "Hidden label of the editor text area"
+  },
+  "tagsLabel": {
+    "text": "Tags",
+    "context": "Label of the tags field"
+  },
+  "tagsPlaceholder": {
+    "text": "Fx Bagværk, Fest (adskil med komma)",
+    "context": "Placeholder of the tags field"
+  },
+  "needTitle": {
+    "text": "Opskriften skal have en titel: skriv # og titlen på første linje.",
+    "context": "Editor error"
+  },
+  "titlePlaceholder": {
+    "text": "Titel",
+    "context": "Placeholder title in a blank recipe"
+  }
+}

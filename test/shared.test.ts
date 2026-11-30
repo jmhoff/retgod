@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest';
+import { diffLines, parseIngredientLine, parseRecipeText, recipeToText, validateRecipe, type TextLabels } from '../shared/recipe.ts';
+import { esc, renderRecipeBody, type RenderLabels } from '../shared/render.ts';
+import { cleanEmailText, mainText, recipeFromJsonLd } from '../src/import/clean.ts';
+import { normaliseRecipeUrl } from '../src/import/fetch.ts';
+import { sniffImageType } from '../src/routes/photos.ts';
+import { brownies } from './fixtures.ts';
+
+const words = { minute: (n: number) => `${n} min`, hour: (n: number) => `${n} t`, day: (n: number) => `${n} døgn` };
+const textLabels: TextLabels = {
+  ingredients: 'Ingredienser', steps: 'Sådan gør du', notes: 'Noter', equipment: 'Udstyr', yield: 'Giver',
+  time: 'Tid', makeAhead: 'Kan laves i forvejen', storage: 'Opbevaring', serving: 'Servering', source: 'Kilde',
+};
+const renderLabels: RenderLabels = {
+  ingredients: 'Ingredienser', steps: 'Sådan gør du', notes: 'Noter', note: 'Note', tips: 'Gode råd', makeAhead: 'Forvejen',
+  storage: 'Opbevaring', serving: 'Servering', gaps: 'Det står der ikke', equipment: 'Udstyr', approx: 'ca.', doneWhen: 'Færdig når',
+  source: 'Kilde', words,
+};
+
+describe('recipe text form', () => {
+  it('round-trips a recipe through the editor text, keeping structure on untouched lines', () => {
+    const recipe = brownies();
+    const text = recipeToText(recipe, textLabels, words);
+    const back = parseRecipeText(text, recipe, textLabels, words);
+    expect(back).toEqual(recipe);
+  });
+
+  it('parses edited lines', () => {
+    const recipe = brownies();
+    const text = recipeToText(recipe, textLabels, words).replace('Smelt chokolade og smør over vandbad.', 'Smelt det hele langsomt.') + '\n- Ny note';
+    const back = parseRecipeText(text, recipe, textLabels, words);
+    expect(back.stepGroups[0]!.steps[0]!.text).toBe('Smelt det hele langsomt.');
+    expect(back.stepGroups[0]!.steps[1]!.temperature).toEqual({ value: 170, approx: true }); // untouched step keeps its data
+    expect(back.notes.at(-1)).toBe('Ny note');
+  });
+
+  it('reads amounts, ranges, fractions, units and notes', () => {
+    expect(parseIngredientLine('2–3 spsk. sort peber (groft stødt)')).toEqual({ amount: 2, amountMax: 3, unit: 'spsk.', name: 'sort peber', text: null, note: 'groft stødt' });
+    expect(parseIngredientLine('1½ dl mælk')).toMatchObject({ amount: 1.5, unit: 'dl', name: 'mælk' });
+    expect(parseIngredientLine('1/2 citron')).toMatchObject({ amount: 0.5, unit: null, name: 'citron' });
+    expect(parseIngredientLine('salt, efter behov')).toMatchObject({ amount: null, name: 'salt', text: 'efter behov' });
+    expect(parseIngredientLine('8 laurbærblade')).toMatchObject({ amount: 8, unit: null, name: 'laurbærblade' });
+  });
+
+  it('diffs line by line', () => {
+    expect(diffLines(['a', 'b', 'c'], ['a', 'x', 'c'])).toEqual([
+      { kind: 'same', text: 'a' },
+      { kind: 'removed', text: 'b' },
+      { kind: 'added', text: 'x' },
+      { kind: 'same', text: 'c' },
+    ]);
+  });
+});
+
+describe('validation', () => {
+  it('fills defaults and rejects bad types', () => {
+    const ok = validateRecipe({ title: ' Boller ' });
+    expect(ok.ok && ok.recipe).toMatchObject({ title: 'Boller', ingredientGroups: [], times: { active: null, waiting: [] } });
+    const bad = validateRecipe({ title: 'x', yield: 'mange', source: { url: 'javascript:alert(1)' } });
+    expect(bad.ok).toBe(false);
+    expect(!bad.ok && bad.errors).toEqual(expect.arrayContaining(['yield must be an array', 'source.url must be an http(s) URL']));
+  });
+});
+
+describe('render', () => {
+  it('escapes everything from the recipe', () => {
+    const evil = { ...brownies(), notes: ['<img src=x onerror=alert(1)>'], source: { kind: 'web' as const, label: '"><script>', url: 'https://ok.example/"onmouseover="x' } };
+    const html = renderRecipeBody(evil, renderLabels);
+    expect(html).not.toMatch(/<img|<script|"onmouseover/);
+    expect(html).toContain(esc('<img src=x onerror=alert(1)>'));
+    expect(html).toContain('ca. 170°');
+  });
+});
+
+describe('import clean-up', () => {
+  it('removes mail headers, quotes, addresses and signatures', () => {
+    const text = 'Fra: Bror <bror@example.test>\nSendt: 3. maj\nEmne: tærte\n\n> Hej!\n> 500 g rabarber\nSkjul citeret tekst\nDen 3. maj skrev Mor <mor@x.dk>:\n-- \nBror, tlf 12345678';
+    expect(cleanEmailText(text)).toBe('Hej!\n500 g rabarber');
+  });
+
+  it('reads schema.org Recipe from JSON-LD (also inside @graph), else the main text', () => {
+    const html = `<html><head><script type="application/ld+json">{"@graph":[{"@type":"WebPage"},{"@type":"Recipe","name":"Kransekage","recipeYield":"1 top","recipeIngredient":["500 g marcipan","250 g sukker"],"recipeInstructions":[{"@type":"HowToStep","text":"Rør det sammen."}]}]}</script></head><body>x</body></html>`;
+    expect(recipeFromJsonLd(html)).toContain('500 g marcipan\n250 g sukker');
+    expect(recipeFromJsonLd(html)).toContain('Rør det sammen.');
+    const page = '<nav>Menu</nav><article><h1>Boller</h1><p>2 dl&nbsp;mælk</p><script>x()</script></article><footer>©</footer>';
+    expect(mainText(page)).toBe('Boller\n2 dl mælk');
+  });
+
+  it('drops portion parameters and refuses odd URLs', () => {
+    expect(normaliseRecipeUrl('https://www.dk-kogebogen.dk/opskrifter/1/?personer=8&id=3#top').toString()).toBe('https://www.dk-kogebogen.dk/opskrifter/1/?id=3');
+    for (const bad of ['ftp://x.dk/a', 'http://localhost/x', 'http://127.0.0.1/x', 'https://user:pw@x.dk/', 'nonsense']) {
+      expect(() => normaliseRecipeUrl(bad)).toThrow();
+    }
+  });
+});
+
+describe('photos', () => {
+  it('sniffs JPEG and WebP only', () => {
+    expect(sniffImageType(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0, 0]))).toBe('image/jpeg');
+    expect(sniffImageType(new TextEncoder().encode('RIFF\0\0\0\0WEBPVP8 '))).toBe('image/webp');
+    expect(sniffImageType(new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg">'))).toBeNull();
+  });
+});

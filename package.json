@@ -10,6 +10,7 @@
     "typecheck": "node scripts/merge-locales.mjs && tsc --noEmit && tsc --noEmit -p tsconfig.frontend.json",
     "lint": "eslint frontend/ src/ shared/ test/",
     "test": "node scripts/merge-locales.mjs && vitest run",
+    "testset": "node scripts/merge-locales.mjs && AI_TESTSET=1 vitest run test/testset.ai.test.ts",
     "db:migrate": "wrangler d1 migrations apply DB --local",
     "db:migrate:preview": "wrangler d1 migrations apply DB --remote --env preview",
     "db:migrate:prod": "wrangler d1 migrations apply DB --remote --env prod",
