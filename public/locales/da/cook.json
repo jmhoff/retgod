@@ -1,0 +1,58 @@
+{
+  "start": {
+    "text": "Kogemodus",
+    "context": "Button that starts cook mode (one step at a time, screen stays on)"
+  },
+  "close": {
+    "text": "Luk kogemodus",
+    "context": "ARIA label of the close button"
+  },
+  "ingredients": {
+    "text": "Ingredienser",
+    "context": "Toggle that shows the ingredient checklist"
+  },
+  "gather": {
+    "text": "Find det hele frem",
+    "context": "Title of the first cook-mode page: the ingredient checklist"
+  },
+  "gatherHint": {
+    "text": "Sæt hak, efterhånden som du finder tingene frem.",
+    "context": "Hint on the checklist page"
+  },
+  "progress": {
+    "text": "Trin {n} af {total}",
+    "context": "Progress in cook mode",
+    "variables": {
+      "n": "Current step",
+      "total": "Number of steps"
+    }
+  },
+  "start0": {
+    "text": "Klar",
+    "context": "Progress label on the checklist page"
+  },
+  "prev": {
+    "text": "Forrige",
+    "context": "Button: previous step"
+  },
+  "next": {
+    "text": "Næste",
+    "context": "Button: next step"
+  },
+  "begin": {
+    "text": "Start",
+    "context": "Button on the checklist page: go to step 1"
+  },
+  "done": {
+    "text": "Færdig",
+    "context": "Button on the last step: close cook mode"
+  },
+  "awake": {
+    "text": "Skærmen holdes tændt, mens kogemodus er åben.",
+    "context": "Small print in cook mode when the wake lock works"
+  },
+  "noSteps": {
+    "text": "Opskriften har ingen trin endnu.",
+    "context": "Shown in cook mode when there are no steps"
+  }
+}

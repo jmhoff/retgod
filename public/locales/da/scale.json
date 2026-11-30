@@ -1,0 +1,29 @@
+{
+  "label": {
+    "text": "Antal",
+    "context": "ARIA label of the portion control"
+  },
+  "less": {
+    "text": "Færre",
+    "context": "ARIA label of the minus button"
+  },
+  "more": {
+    "text": "Flere",
+    "context": "ARIA label of the plus button"
+  },
+  "reset": {
+    "text": "Tilbage til opskriftens mængde",
+    "context": "Tooltip of the value button (tap resets)"
+  },
+  "factor": {
+    "text": "× {factor}",
+    "context": "Value shown when the recipe has no numeric yield (e.g. × 1½)",
+    "variables": {
+      "factor": "Factor like 1½"
+    }
+  },
+  "note": {
+    "text": "Mængderne er regnet om. Tider, temperaturer og formstørrelse er ikke – tjek dem selv.",
+    "context": "Note under the controls when the recipe is scaled"
+  }
+}

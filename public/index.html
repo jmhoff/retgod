@@ -207,6 +207,18 @@
       <article class="recipe-page">
         <h1 id="recipe-title" class="recipe-title"></h1>
         <p id="recipe-meta" class="muted recipe-meta"></p>
+        <div class="recipe-tools">
+          <div class="scaler" role="group" data-i18n-aria-label="scale.label">
+            <button id="btn-scale-down" class="scaler-btn" type="button" data-i18n-aria-label="scale.less"><span class="icon" data-icon="minus"></span></button>
+            <button id="btn-scale-reset" class="scaler-value" type="button" data-i18n-title="scale.reset"></button>
+            <button id="btn-scale-up" class="scaler-btn" type="button" data-i18n-aria-label="scale.more"><span class="icon" data-icon="plus"></span></button>
+          </div>
+          <button id="btn-cook" class="btn btn-primary" type="button">
+            <span class="icon" data-icon="pot"></span>
+            <span data-i18n="cook.start"></span>
+          </button>
+        </div>
+        <p id="scale-note" class="hint scale-note" role="status" hidden></p>
         <div id="recipe-body" class="recipe-body"></div>
         <p id="recipe-version" class="hint recipe-version"></p>
 
@@ -424,6 +436,29 @@
     <p id="source-meta" class="hint"></p>
     <div id="source-images" class="source-images"></div>
     <pre id="source-text" class="source-text"></pre>
+  </dialog>
+
+  <!-- Cook mode: one step at a time, big text, screen kept on -->
+  <dialog id="dlg-cook" class="cook" aria-labelledby="cook-title">
+    <header class="cook-head">
+      <button class="icon-btn icon-btn-filled" type="button" data-close data-i18n-aria-label="cook.close"><span class="icon" data-icon="close"></span></button>
+      <p id="cook-progress" class="cook-progress"></p>
+      <button id="btn-cook-ingredients" class="btn btn-secondary btn-small" type="button" aria-expanded="false" data-i18n="cook.ingredients"></button>
+    </header>
+    <p id="cook-recipe" class="muted cook-recipe"></p>
+    <h2 id="cook-title" class="cook-title"></h2>
+    <div id="cook-checklist" class="cook-checklist" hidden>
+      <ul id="cook-ingredient-list" class="cook-ingredients"></ul>
+    </div>
+    <div id="cook-step" class="cook-step" aria-live="polite">
+      <p id="cook-step-text" class="cook-step-text"></p>
+      <p id="cook-step-meta" class="cook-step-meta"></p>
+    </div>
+    <p id="cook-awake" class="hint cook-awake" hidden data-i18n="cook.awake"></p>
+    <footer class="cook-nav">
+      <button id="btn-cook-prev" class="btn btn-secondary cook-nav-btn" type="button" data-i18n="cook.prev"></button>
+      <button id="btn-cook-next" class="btn btn-primary cook-nav-btn" type="button" data-i18n="cook.next"></button>
+    </footer>
   </dialog>
 
   <!-- Confirmation (never confirm()) -->

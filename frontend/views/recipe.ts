@@ -1,6 +1,6 @@
 // One recipe (design E): photo hero, title, body, the prompt field at the bottom, and the
 // sheets for editing, history, photos, sharing, the original text and deletion.
-import { diffLines, recipeToText, type Recipe } from '../../shared/recipe.ts';
+import { diffLines, formatNumber, formatYield, recipeToText, scaleRecipe, scaleSteps, type Recipe } from '../../shared/recipe.ts';
 import { renderRecipeBody } from '../../shared/render.ts';
 import { api, ApiClientError, errorMessage } from '../api.ts';
 import { durationWords, renderLabels, textLabels } from '../labels.ts';
@@ -21,6 +21,7 @@ import {
   t,
   whileBusy,
 } from '../ui.ts';
+import { bindCook, openCook } from './cook.ts';
 import { openEditor } from './editor.ts';
 
 interface Photo {
@@ -45,6 +46,9 @@ interface RecipeData {
 }
 
 let current: RecipeData | null = null;
+/** Portion scaling for the open recipe: view only, never saved. */
+let factor = 1;
+let cookedRecipeId: string | null = null;
 let pendingAnswer: { question: string; answer: string; baseVersion: number } | null = null;
 let pendingProposal: { recipe: Recipe; message: string; baseVersion: number } | null = null;
 
@@ -104,13 +108,38 @@ function render(data: RecipeData): void {
   const meta = [data.recipe.source.label ? t('recipe.from', { source: data.recipe.source.label }) : null, ...data.tags].filter(Boolean);
   $('recipe-meta').textContent = meta.join(' · ');
   $('recipe-meta').hidden = meta.length === 0;
-  // renderRecipeBody escapes every value from the recipe (shared/render.ts).
-  $('recipe-body').innerHTML = renderRecipeBody(data.recipe, renderLabels());
+  renderBody();
   $('recipe-version').textContent = data.updated_by_name
     ? t('recipe.version', { version: data.version, date: formatDate(data.updated_at), name: data.updated_by_name })
     : t('recipe.versionNoName', { version: data.version, date: formatDate(data.updated_at) });
   $('menu-delete').hidden = !data.can_delete;
   if (!pendingAnswer) $('ask-answer').hidden = true;
+}
+
+function renderBody(): void {
+  if (!current) return;
+  const scaled = scaleRecipe(current.recipe, factor);
+  // renderRecipeBody escapes every value from the recipe (shared/render.ts).
+  $('recipe-body').innerHTML = renderRecipeBody(scaled, renderLabels());
+  const steps = scaleSteps(current.recipe);
+  const yieldText = formatYield(scaled.yield);
+  const hasNumericYield = current.recipe.yield.some((y) => y.amount !== null);
+  $('btn-scale-reset').textContent = hasNumericYield && yieldText ? yieldText : t('scale.factor', { factor: formatNumber(factor) });
+  $<HTMLButtonElement>('btn-scale-down').disabled = factor <= steps[0]!;
+  $<HTMLButtonElement>('btn-scale-up').disabled = factor >= steps[steps.length - 1]!;
+  const hasAmounts = current.recipe.ingredientGroups.some((g) => g.items.some((i) => i.amount !== null));
+  (document.querySelector('.scaler') as HTMLElement).hidden = !hasAmounts;
+  $('scale-note').hidden = factor === 1;
+  $('scale-note').textContent = t('scale.note');
+}
+
+function stepScale(direction: 1 | -1): void {
+  if (!current) return;
+  const steps = scaleSteps(current.recipe);
+  const next = direction > 0 ? steps.find((s) => s > factor + 1e-9) : [...steps].reverse().find((s) => s < factor - 1e-9);
+  if (next === undefined) return;
+  factor = next;
+  renderBody();
 }
 
 async function load(id: string): Promise<void> {
@@ -120,6 +149,7 @@ async function load(id: string): Promise<void> {
 export async function showRecipe(id: string): Promise<void> {
   if (current?.id !== id) {
     current = null;
+    factor = 1;
     pendingAnswer = null;
     $('recipe-title').textContent = '';
     $('recipe-body').replaceChildren();
@@ -543,6 +573,18 @@ function bindMenu(): void {
 }
 
 export function bindRecipe(): void {
+  bindCook();
+  $('btn-scale-up').addEventListener('click', () => stepScale(1));
+  $('btn-scale-down').addEventListener('click', () => stepScale(-1));
+  $('btn-scale-reset').addEventListener('click', () => {
+    factor = 1;
+    renderBody();
+  });
+  $('btn-cook').addEventListener('click', () => {
+    if (!current) return;
+    openCook(scaleRecipe(current.recipe, factor), cookedRecipeId === current.id);
+    cookedRecipeId = current.id;
+  });
   bindAsk();
   bindHistory();
   bindShare();

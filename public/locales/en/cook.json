@@ -1,0 +1,58 @@
+{
+  "start": {
+    "text": "Cook mode",
+    "context": "Button that starts cook mode (one step at a time, screen stays on)"
+  },
+  "close": {
+    "text": "Close cook mode",
+    "context": "ARIA label of the close button"
+  },
+  "ingredients": {
+    "text": "Ingredients",
+    "context": "Toggle that shows the ingredient checklist"
+  },
+  "gather": {
+    "text": "Get everything out",
+    "context": "Title of the first cook-mode page: the ingredient checklist"
+  },
+  "gatherHint": {
+    "text": "Tick things off as you get them out.",
+    "context": "Hint on the checklist page"
+  },
+  "progress": {
+    "text": "Step {n} of {total}",
+    "context": "Progress in cook mode",
+    "variables": {
+      "n": "Current step",
+      "total": "Number of steps"
+    }
+  },
+  "start0": {
+    "text": "Ready",
+    "context": "Progress label on the checklist page"
+  },
+  "prev": {
+    "text": "Back",
+    "context": "Button: previous step"
+  },
+  "next": {
+    "text": "Next",
+    "context": "Button: next step"
+  },
+  "begin": {
+    "text": "Start",
+    "context": "Button on the checklist page: go to step 1"
+  },
+  "done": {
+    "text": "Done",
+    "context": "Button on the last step: close cook mode"
+  },
+  "awake": {
+    "text": "The screen stays on while cook mode is open.",
+    "context": "Small print in cook mode when the wake lock works"
+  },
+  "noSteps": {
+    "text": "The recipe has no steps yet.",
+    "context": "Shown in cook mode when there are no steps"
+  }
+}

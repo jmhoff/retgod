@@ -131,3 +131,34 @@ describe('host check', () => {
     expect(isPublicHost('www.dk-kogebogen.dk')).toBe(true);
   });
 });
+
+describe('scaling', () => {
+  it('scales numeric amounts and the yield, rounds to measurable amounts, leaves words alone', async () => {
+    const { scaleRecipe, scaleSteps, roundAmount, formatIngredientAmount } = await import('../shared/recipe.ts');
+    const doubled = scaleRecipe(brownies(), 1.5);
+    const items = doubled.ingredientGroups[0]!.items;
+    expect(doubled.yield[0]!.amount).toBe(60);
+    expect(items[0]!.amount).toBe(1125); // 750 × 1.5
+    expect(formatIngredientAmount(items[1]!)).toBe('¾ tsk.'); // ½ × 1.5
+    expect(items[2]).toEqual(brownies().ingredientGroups[0]!.items[2]); // "efter behov"
+    expect(doubled.stepGroups).toEqual(brownies().stepGroups);
+    expect(scaleRecipe(brownies(), 1)).toEqual(brownies());
+    expect([roundAmount(437.5), roundAmount(2.6), roundAmount(0.3), roundAmount(0.01)]).toEqual([440, 2.5, 0.25, 0.125]);
+    // 4 portions step one portion at a time; 40 pieces by factors.
+    const four = { ...brownies(), yield: [{ amount: 4, unit: 'personer' }] };
+    expect(scaleSteps(four).slice(0, 5)).toEqual([0.25, 0.5, 0.75, 1, 1.25]);
+    expect(scaleSteps(brownies())).toContain(0.5);
+  });
+});
+
+describe('scaled small amounts', () => {
+  it('shows measurable fractions, never 0,38', async () => {
+    const { scaleRecipe, formatIngredientAmount } = await import('../shared/recipe.ts');
+    const tsp = (amount: number, factor: number) =>
+      formatIngredientAmount(
+        scaleRecipe({ ...brownies(), ingredientGroups: [{ name: null, items: [{ amount, amountMax: null, unit: 'tsk.', name: 'salt', text: null, note: null }] }] }, factor)
+          .ingredientGroups[0]!.items[0]!,
+      );
+    expect([tsp(0.5, 0.75), tsp(0.5, 1.25), tsp(0.5, 0.25), tsp(0.25, 0.25), tsp(1, 1.5)]).toEqual(['½ tsk.', '¾ tsk.', '¼ tsk.', '⅛ tsk.', '1½ tsk.']);
+  });
+});

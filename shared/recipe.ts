@@ -222,6 +222,7 @@ export function validateRecipe(input: unknown): ValidationResult {
 // ─── Formatting ───────────────────────────────────────────────────────────────
 
 const FRACTIONS: [number, string][] = [
+  [0.125, '⅛'],
   [0.25, '¼'],
   [0.5, '½'],
   [0.75, '¾'],
@@ -607,4 +608,47 @@ export function emptyRecipe(title = ''): Recipe {
     gaps: [],
     source: { kind: null, label: null, url: null },
   };
+}
+
+// ─── Scaling (view only; never saved) ────────────────────────────────────────
+
+/**
+ * Rounds a scaled amount to something you can measure: 437.5 g → 440 g, 2.6 → 2½, 0.3 → ¼.
+ * Below 1 only quarters (¼ ½ ¾), with ⅛ as the smallest — nobody measures ⅜ tsk.
+ */
+export function roundAmount(value: number): number {
+  if (value >= 100) return Math.round(value / 5) * 5;
+  if (value >= 10) return Math.round(value);
+  const quarters = Math.round(value * 4) / 4;
+  return quarters === 0 ? 0.125 : quarters;
+}
+
+/**
+ * The recipe with every numeric amount and the yield multiplied by `factor`. Amounts given in
+ * words ("efter behov"), times, temperatures and notes stay as they are.
+ */
+export function scaleRecipe(recipe: Recipe, factor: number): Recipe {
+  if (!Number.isFinite(factor) || factor <= 0 || factor === 1) return recipe;
+  const scale = (n: number | null) => (n === null ? null : roundAmount(n * factor));
+  return {
+    ...recipe,
+    yield: recipe.yield.map((y) => ({ ...y, amount: scale(y.amount) })),
+    ingredientGroups: recipe.ingredientGroups.map((g) => ({
+      ...g,
+      items: g.items.map((item) => ({ ...item, amount: scale(item.amount), amountMax: scale(item.amountMax) })),
+    })),
+  };
+}
+
+/**
+ * The amounts the portion control steps through. With a small numeric yield (servings, pieces)
+ * it steps one at a time; otherwise by common factors. Returns factors relative to the recipe.
+ */
+export function scaleSteps(recipe: Recipe): number[] {
+  const base = recipe.yield.find((y) => y.amount !== null)?.amount ?? null;
+  if (base !== null && base >= 1 && base <= 12 && Number.isInteger(base)) {
+    const max = Math.max(base * 4, 12);
+    return Array.from({ length: max }, (_, i) => (i + 1) / base);
+  }
+  return [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4];
 }
