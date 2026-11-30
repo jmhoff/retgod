@@ -73,16 +73,24 @@ export function renderRecipeBody(recipe: Recipe, labels: RenderLabels): string {
 
   if (recipe.ingredientGroups.length) {
     const groups = recipe.ingredientGroups
-      .map(
-        (group) =>
-          `${group.name ? `<h3>${esc(group.name)}</h3>` : ''}<ul class="ingredients">${group.items
-            .map((item) => {
-              const amount = formatIngredientAmount(item);
-              const note = item.note ? ` <span class="ingredient-note">(${esc(item.note)})</span>` : '';
-              return `<li><span class="amount">${esc(amount)}</span><span class="ingredient">${esc(item.name)}${note}</span></li>`;
-            })
-            .join('')}</ul>`,
-      )
+      .map((group) => {
+        const heading = group.name ? `<h3>${esc(group.name)}</h3>` : '';
+        const name = (item: (typeof group.items)[number]) =>
+          `${esc(item.name)}${item.note ? ` <span class="ingredient-note">(${esc(item.note)})</span>` : ''}`;
+        // A group without any amounts (e.g. "Forslag til fyld") reads better as a short list.
+        if (group.items.every((item) => formatIngredientAmount(item) === '')) {
+          return `${heading}<ul class="ingredients-plain">${group.items.map((item) => `<li>${name(item)}</li>`).join('')}</ul>`;
+        }
+        return `${heading}<ul class="ingredients">${group.items
+          .map((item) => {
+            const amount = formatIngredientAmount(item);
+            // No amount: the name takes the whole line instead of leaving the amount column empty.
+            return amount
+              ? `<li><span class="amount">${esc(amount)}</span><span class="ingredient">${name(item)}</span></li>`
+              : `<li class="no-amount"><span class="ingredient">${name(item)}</span></li>`;
+          })
+          .join('')}</ul>`;
+      })
       .join('');
     out.push(`<section class="recipe-section"><h2>${esc(labels.ingredients)}</h2>${groups}</section>`);
   }

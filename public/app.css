@@ -595,6 +595,16 @@ textarea { min-height: 12rem; resize: vertical; line-height: 1.5; }
 }
 .ingredients li:last-child { border-bottom: 1px solid var(--color-border); }
 .amount { font-weight: 600; color: var(--color-accent-text); }
+.ingredients li.no-amount { grid-template-columns: 1fr; }
+.ingredients-plain {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ingredients-plain li { padding: var(--space-2) var(--space-3); background: var(--color-surface); border-radius: var(--radius-pill); }
 .ingredient-note { color: var(--color-text-muted); }
 .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; display: flex; flex-direction: column; gap: var(--space-4); }
 .steps li { position: relative; padding-left: 40px; counter-increment: step; line-height: 1.55; }

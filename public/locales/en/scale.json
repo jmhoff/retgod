@@ -25,5 +25,9 @@
   "note": {
     "text": "Amounts have been converted. Times, temperatures and tin size have not – check those yourself.",
     "context": "Note under the controls when the recipe is scaled"
+  },
+  "whole": {
+    "text": "Whole recipe",
+    "context": "Value of the portion control when the recipe has no numeric yield and is not scaled (instead of × 1)"
   }
 }

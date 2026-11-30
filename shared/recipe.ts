@@ -378,6 +378,8 @@ const UNITS = [
   'g', 'kg', 'mg', 'l', 'dl', 'cl', 'ml', 'spsk.', 'spsk', 'tsk.', 'tsk', 'knsp.', 'knsp', 'stk.', 'stk', 'fed', 'dåse', 'dåser',
   'pk.', 'pk', 'pakke', 'pakker', 'bundt', 'bdt.', 'skive', 'skiver', 'kop', 'kopper', 'håndfuld', 'nip', 'tbsp', 'tsp', 'cup', 'cups',
   'oz', 'lb', 'pinch', 'clove', 'cloves', 'slice', 'slices', 'can', 'cans',
+  // Small, inexact amounts and herb measures.
+  'drys', 'knivspids', 'stænk', 'skvæt', 'dråbe', 'dråber', 'kvist', 'kviste', 'stilk', 'stilke', 'dash', 'sprig', 'sprigs',
 ];
 const UNICODE_FRACTIONS: Record<string, number> = { '¼': 0.25, '½': 0.5, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3 };
 

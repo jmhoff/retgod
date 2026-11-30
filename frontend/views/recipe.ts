@@ -124,7 +124,8 @@ function renderBody(): void {
   const steps = scaleSteps(current.recipe);
   const yieldText = formatYield(scaled.yield);
   const hasNumericYield = current.recipe.yield.some((y) => y.amount !== null);
-  $('btn-scale-reset').textContent = hasNumericYield && yieldText ? yieldText : t('scale.factor', { factor: formatNumber(factor) });
+  $('btn-scale-reset').textContent =
+    hasNumericYield && yieldText ? yieldText : factor === 1 ? t('scale.whole') : t('scale.factor', { factor: formatNumber(factor) });
   $<HTMLButtonElement>('btn-scale-down').disabled = factor <= steps[0]!;
   $<HTMLButtonElement>('btn-scale-up').disabled = factor >= steps[steps.length - 1]!;
   const hasAmounts = current.recipe.ingredientGroups.some((g) => g.items.some((i) => i.amount !== null));

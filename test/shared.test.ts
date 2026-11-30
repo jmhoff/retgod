@@ -189,3 +189,24 @@ describe('tips and gaps', () => {
     expect(withButtons).toContain('&lt;x&gt;');
   });
 });
+
+describe('ingredients without amounts', () => {
+  it('lets a name without amount take the whole line, and shows an amount-less group as a short list', () => {
+    const recipe = {
+      ...brownies(),
+      ingredientGroups: [
+        { name: 'Tomatsauce', items: [parseIngredientLine('1 dåse tomater'), parseIngredientLine('peber')] },
+        { name: 'Forslag til fyld', items: [parseIngredientLine('røget ost'), parseIngredientLine('nduja')] },
+      ],
+    };
+    const html = renderRecipeBody(recipe, renderLabels);
+    expect(html).toContain('<li class="no-amount"><span class="ingredient">peber</span></li>');
+    expect(html).toContain('<ul class="ingredients-plain"><li>røget ost</li><li>nduja</li></ul>');
+    expect(html).toContain('<span class="amount">1 dåse</span>');
+  });
+
+  it('knows small measures as units', () => {
+    expect(parseIngredientLine('1 drys peber')).toMatchObject({ amount: 1, unit: 'drys', name: 'peber' });
+    expect(parseIngredientLine('2 kviste rosmarin')).toMatchObject({ amount: 2, unit: 'kviste', name: 'rosmarin' });
+  });
+});

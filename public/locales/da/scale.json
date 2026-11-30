@@ -25,5 +25,9 @@
   "note": {
     "text": "Mængderne er regnet om. Tider, temperaturer og formstørrelse er ikke – tjek dem selv.",
     "context": "Note under the controls when the recipe is scaled"
+  },
+  "whole": {
+    "text": "Hele opskriften",
+    "context": "Value of the portion control when the recipe has no numeric yield and is not scaled (instead of × 1)"
   }
 }
