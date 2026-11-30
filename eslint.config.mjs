@@ -4,7 +4,7 @@ import tsPlugin from '@typescript-eslint/eslint-plugin';
 export default [
   { ignores: ['public/**', 'node_modules/**', '.wrangler/**'] },
   {
-    files: ['frontend/**/*.ts', 'src/**/*.ts', 'test/**/*.ts'],
+    files: ['frontend/**/*.ts', 'src/**/*.ts', 'shared/**/*.ts', 'test/**/*.ts'],
     languageOptions: { parser: tsParser },
     plugins: { '@typescript-eslint': tsPlugin },
     rules: {

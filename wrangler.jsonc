@@ -5,6 +5,8 @@
   "name": "retgod-local",
   "main": "src/index.ts",
   "compatibility_date": "2026-10-01",
+  // @cloudflare/puppeteer (Browser Rendering, used by recipe import) needs Node APIs.
+  "compatibility_flags": ["nodejs_compat"],
   "observability": { "logs": { "enabled": true, "invocation_logs": true } },
 
   // Top level = local development (`npm run dev`). The ids below only name local
@@ -38,6 +40,8 @@
       "kv_namespaces": [{ "binding": "SESSIONS" }],
       // Gemini via AI Gateway, billed by Cloudflare — no API key.
       "ai": { "binding": "AI" },
+      // Browser Rendering: import from sites that refuse a plain fetch (src/import/fetch.ts).
+      "browser": { "binding": "BROWSER" },
       "routes": [{ "pattern": "preview.retgod.dk", "custom_domain": true }],
       // Login codes (Cloudflare Email Service). retgod.dk must be onboarded as a sending
       // domain: Dashboard → Email → Email Sending. OWNER_EMAIL is a secret (README.md).
@@ -54,6 +58,8 @@
       "kv_namespaces": [{ "binding": "SESSIONS" }],
       // Gemini via AI Gateway, billed by Cloudflare — no API key.
       "ai": { "binding": "AI" },
+      // Browser Rendering: import from sites that refuse a plain fetch (src/import/fetch.ts).
+      "browser": { "binding": "BROWSER" },
       "routes": [
         { "pattern": "retgod.dk", "custom_domain": true },
         { "pattern": "www.retgod.dk", "custom_domain": true }

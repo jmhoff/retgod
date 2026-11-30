@@ -7,6 +7,8 @@ export interface Env {
   SESSIONS: KVNamespace;
   /** AI binding: Gemini through AI Gateway, billed by Cloudflare. Not bound in local dev. */
   AI?: Ai;
+  /** Browser Rendering, for importing from sites that refuse a plain fetch. Not bound locally. */
+  BROWSER?: Fetcher;
   /** Cloudflare Email Service (send_email binding). Not bound in local dev: codes are logged instead. */
   EMAIL?: SendEmail;
   /** Sender address for login codes, e.g. login@retgod.dk (the domain must be onboarded for sending). */

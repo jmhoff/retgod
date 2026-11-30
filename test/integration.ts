@@ -63,10 +63,10 @@ export function client(app: TestApp) {
         headers: {
           'CF-Connecting-IP': ip,
           ...(cookie ? { Cookie: cookie } : {}),
-          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+          ...(body !== undefined && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
           ...headers,
         },
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
       }),
       app.env,
     );

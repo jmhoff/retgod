@@ -67,6 +67,66 @@
     "INTERNAL": {
       "text": "Noget gik galt. Prøv igen om lidt.",
       "context": "API error INTERNAL (fallback text; the app shows its own errors.INTERNAL)"
+    },
+    "INVALID_RECIPE": {
+      "text": "Opskriften kunne ikke gemmes, fordi noget i den ikke passer.",
+      "context": "API error INVALID_RECIPE (fallback text; the app shows its own errors.INVALID_RECIPE)"
+    },
+    "INVALID_TAG": {
+      "text": "Et tag må højst være 40 tegn, og en opskrift kan have 12 tags.",
+      "context": "API error INVALID_TAG (fallback text; the app shows its own errors.INVALID_TAG)"
+    },
+    "VERSION_CONFLICT": {
+      "text": "En anden har lige rettet opskriften. Hent den nye udgave, og prøv igen.",
+      "context": "API error VERSION_CONFLICT (fallback text; the app shows its own errors.VERSION_CONFLICT)"
+    },
+    "INVALID_URL": {
+      "text": "Det ligner ikke en webadresse.",
+      "context": "API error INVALID_URL (fallback text; the app shows its own errors.INVALID_URL)"
+    },
+    "URL_NOT_A_PAGE": {
+      "text": "Linket peger ikke på en webside.",
+      "context": "API error URL_NOT_A_PAGE (fallback text; the app shows its own errors.URL_NOT_A_PAGE)"
+    },
+    "URL_NOT_FOUND": {
+      "text": "Siden findes ikke. Tjek linket.",
+      "context": "API error URL_NOT_FOUND (fallback text; the app shows its own errors.URL_NOT_FOUND)"
+    },
+    "URL_BLOCKED": {
+      "text": "Siden vil ikke lade os hente opskriften. Kopiér teksten fra siden, og sæt den ind under Tekst i stedet.",
+      "context": "API error URL_BLOCKED (fallback text; the app shows its own errors.URL_BLOCKED)"
+    },
+    "IMPORT_EMPTY": {
+      "text": "Der er ikke nok tekst til en opskrift.",
+      "context": "API error IMPORT_EMPTY (fallback text; the app shows its own errors.IMPORT_EMPTY)"
+    },
+    "IMPORT_TOO_LONG": {
+      "text": "Teksten er for lang. Sæt kun selve opskriften ind.",
+      "context": "API error IMPORT_TOO_LONG (fallback text; the app shows its own errors.IMPORT_TOO_LONG)"
+    },
+    "AI_UNAVAILABLE": {
+      "text": "Den automatiske læsning er ikke slået til her.",
+      "context": "API error AI_UNAVAILABLE (fallback text; the app shows its own errors.AI_UNAVAILABLE)"
+    },
+    "AI_FAILED": {
+      "text": "Vi kunne ikke læse opskriften lige nu. Prøv igen om lidt.",
+      "context": "API error AI_FAILED (fallback text; the app shows its own errors.AI_FAILED)"
+    },
+    "INVALID_PROMPT": {
+      "text": "Skriv en rettelse eller et spørgsmål på højst 2000 tegn.",
+      "context": "API error INVALID_PROMPT (fallback text; the app shows its own errors.INVALID_PROMPT)"
+    },
+    "INVALID_PHOTO": {
+      "text": "Billedet kunne ikke bruges. Prøv et andet.",
+      "context": "API error INVALID_PHOTO (fallback text; the app shows its own errors.INVALID_PHOTO)"
+    },
+    "PHOTO_TOO_LARGE": {
+      "text": "Billedet er for stort.",
+      "context": "API error PHOTO_TOO_LARGE (fallback text; the app shows its own errors.PHOTO_TOO_LARGE)"
+    },
+    "TOO_MANY_PHOTOS": {
+      "text": "Opskriften har allerede 30 fotos.",
+      "context": "API error TOO_MANY_PHOTOS (fallback text; the app shows its own errors.TOO_MANY_PHOTOS)"
     }
   }
 }

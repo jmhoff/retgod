@@ -7,7 +7,34 @@ import { withSecurityHeaders } from './security.ts';
 import { handleHealth } from './routes/health.ts';
 import { logout, startLogin, verifyLogin } from './routes/auth.ts';
 import { getMe, updateMe } from './routes/me.ts';
-import { acceptInvite, deleteInvites, getMembers, lookupInvite, patchCollection, postCollection, postInvite } from './routes/collections.ts';
+import {
+  acceptInvite,
+  deleteCollectionRoute,
+  deleteInvites,
+  getMembers,
+  lookupInvite,
+  patchCollection,
+  postCollection,
+  postInvite,
+} from './routes/collections.ts';
+import {
+  askRecipe,
+  deleteRecipeRoute,
+  getCollectionRecipes,
+  getCollectionTags,
+  getRecipe,
+  getSource,
+  getVersion,
+  getVersions,
+  importRecipe,
+  postRecipe,
+  putRecipe,
+  putTags,
+  restoreVersion,
+  search,
+} from './routes/recipes.ts';
+import { deletePhoto, getPhoto, postPhoto, putPrimaryPhoto } from './routes/photos.ts';
+import { deleteShare, handleSharePage, handleSharePhoto, postShare } from './routes/share.ts';
 import { authenticate } from './services/sessions.ts';
 
 type PublicHandler = (ctx: Ctx, ...params: string[]) => Promise<Response>;
@@ -29,6 +56,27 @@ const routes: Route[] = [
   { method: 'PATCH', pattern: /^\/api\/me$/, handler: updateMe, auth: true },
   { method: 'POST', pattern: /^\/api\/collections$/, handler: postCollection, auth: true },
   { method: 'PATCH', pattern: new RegExp(`^/api/collections/${ID}$`), handler: patchCollection, auth: true },
+  { method: 'DELETE', pattern: new RegExp(`^/api/collections/${ID}$`), handler: deleteCollectionRoute, auth: true },
+  { method: 'GET', pattern: new RegExp(`^/api/collections/${ID}/recipes$`), handler: getCollectionRecipes, auth: true },
+  { method: 'POST', pattern: new RegExp(`^/api/collections/${ID}/recipes$`), handler: postRecipe, auth: true },
+  { method: 'GET', pattern: new RegExp(`^/api/collections/${ID}/tags$`), handler: getCollectionTags, auth: true },
+  { method: 'POST', pattern: new RegExp(`^/api/collections/${ID}/import$`), handler: importRecipe, auth: true },
+  { method: 'GET', pattern: /^\/api\/search$/, handler: search, auth: true },
+  { method: 'GET', pattern: new RegExp(`^/api/recipes/${ID}$`), handler: getRecipe, auth: true },
+  { method: 'PUT', pattern: new RegExp(`^/api/recipes/${ID}$`), handler: putRecipe, auth: true },
+  { method: 'DELETE', pattern: new RegExp(`^/api/recipes/${ID}$`), handler: deleteRecipeRoute, auth: true },
+  { method: 'PUT', pattern: new RegExp(`^/api/recipes/${ID}/tags$`), handler: putTags, auth: true },
+  { method: 'GET', pattern: new RegExp(`^/api/recipes/${ID}/source$`), handler: getSource, auth: true },
+  { method: 'GET', pattern: new RegExp(`^/api/recipes/${ID}/versions$`), handler: getVersions, auth: true },
+  { method: 'GET', pattern: new RegExp(`^/api/recipes/${ID}/versions/(\\d{1,6})$`), handler: getVersion, auth: true },
+  { method: 'POST', pattern: new RegExp(`^/api/recipes/${ID}/restore$`), handler: restoreVersion, auth: true },
+  { method: 'POST', pattern: new RegExp(`^/api/recipes/${ID}/ask$`), handler: askRecipe, auth: true },
+  { method: 'POST', pattern: new RegExp(`^/api/recipes/${ID}/photos$`), handler: postPhoto, auth: true },
+  { method: 'PUT', pattern: new RegExp(`^/api/recipes/${ID}/primary-photo$`), handler: putPrimaryPhoto, auth: true },
+  { method: 'POST', pattern: new RegExp(`^/api/recipes/${ID}/share$`), handler: postShare, auth: true },
+  { method: 'DELETE', pattern: new RegExp(`^/api/recipes/${ID}/share$`), handler: deleteShare, auth: true },
+  { method: 'GET', pattern: new RegExp(`^/api/photos/${ID}/(large|thumb)$`), handler: getPhoto, auth: true },
+  { method: 'DELETE', pattern: new RegExp(`^/api/photos/${ID}$`), handler: deletePhoto, auth: true },
   { method: 'GET', pattern: new RegExp(`^/api/collections/${ID}/members$`), handler: getMembers, auth: true },
   { method: 'POST', pattern: new RegExp(`^/api/collections/${ID}/invites$`), handler: postInvite, auth: true },
   { method: 'DELETE', pattern: new RegExp(`^/api/collections/${ID}/invites$`), handler: deleteInvites, auth: true },
@@ -98,6 +146,21 @@ export async function route(request: Request, env: Env): Promise<Response> {
 
   if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
     return handleApi(request, env, url);
+  }
+
+  // Public share pages: /d/<token> and their photos.
+  const share = url.pathname.match(/^\/d\/([A-Za-z0-9_-]{1,64})(?:\/foto\/([0-9a-f-]{36})\/(large|thumb))?\/?$/);
+  if (share && (request.method === 'GET' || request.method === 'HEAD')) {
+    const [, token = '', photoId, size] = share;
+    if (photoId && size) {
+      try {
+        return await handleSharePhoto(env, request, token, photoId, size as 'large' | 'thumb');
+      } catch (error) {
+        if (error instanceof ApiError) return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+        throw error;
+      }
+    }
+    return handleSharePage(env, url, token, localeFromHeader(request.headers.get('Accept-Language')));
   }
   // Everything else is the app shell and its static files (run_worker_first: true sends
   // every request here first, so the Worker decides what is public).

@@ -1,0 +1,566 @@
+// The recipe schema — the content of one version — shared by the Worker (validation, share
+// page, search index) and the frontend (view, editor, diff). No runtime dependencies.
+
+export interface Amount {
+  amount: number | null;
+  unit: string | null;
+}
+
+export interface Ingredient {
+  /** Number, or the low end of a range ("2–3"). Null when the amount is text or missing. */
+  amount: number | null;
+  /** High end of a range. */
+  amountMax: number | null;
+  unit: string | null;
+  name: string;
+  /** Amount as words when it is not a number ("efter behov", "en knivspids"). */
+  text: string | null;
+  /** Extra detail ("fx Guanaja 70 %"). */
+  note: string | null;
+}
+
+export interface IngredientGroup {
+  name: string | null;
+  items: Ingredient[];
+}
+
+export interface Step {
+  text: string;
+  method: string | null;
+  temperature: { value: number; approx: boolean } | null;
+  /** ISO 8601 durations, e.g. PT12H. */
+  duration: { min: string; max: string | null } | null;
+  doneWhen: string | null;
+}
+
+export interface StepGroup {
+  name: string | null;
+  steps: Step[];
+}
+
+export interface Recipe {
+  title: string;
+  description: string | null;
+  yield: Amount[];
+  times: { active: string | null; waiting: string[]; note: string | null };
+  equipment: string[];
+  ingredientGroups: IngredientGroup[];
+  stepGroups: StepGroup[];
+  notes: string[];
+  tips: { makeAhead: string | null; storage: string | null; serving: string | null };
+  /** What the import could not find (shown as holes, never filled in by the AI). */
+  gaps: string[];
+  source: { kind: 'person' | 'web' | 'book' | 'other' | null; label: string | null; url: string | null };
+}
+
+export const LIMITS = {
+  title: 200,
+  shortText: 300,
+  longText: 4000,
+  listItems: 60,
+  groups: 20,
+  itemsPerGroup: 100,
+  totalBytes: 100_000,
+};
+
+// ─── Validation ───────────────────────────────────────────────────────────────
+
+export type ValidationResult = { ok: true; recipe: Recipe } | { ok: false; errors: string[] };
+
+const ISO_DURATION = /^P(?!$)(\d+(?:[.,]\d+)?Y)?(\d+(?:[.,]\d+)?M)?(\d+(?:[.,]\d+)?W)?(\d+(?:[.,]\d+)?D)?(T(?=\d)(\d+(?:[.,]\d+)?H)?(\d+(?:[.,]\d+)?M)?(\d+(?:[.,]\d+)?S)?)?$/;
+
+/**
+ * Checks and normalises a recipe from the AI, the editor or the API. Missing optional fields
+ * get their empty value; wrong types and oversized values are errors (so the AI can be asked
+ * again with them, and nothing malformed is ever stored).
+ */
+export function validateRecipe(input: unknown): ValidationResult {
+  const errors: string[] = [];
+  const obj = (value: unknown, path: string): Record<string, unknown> => {
+    if (value === undefined || value === null) return {};
+    if (typeof value !== 'object' || Array.isArray(value)) {
+      errors.push(`${path} must be an object`);
+      return {};
+    }
+    return value as Record<string, unknown>;
+  };
+  const arr = (value: unknown, path: string, max: number): unknown[] => {
+    if (value === undefined || value === null) return [];
+    if (!Array.isArray(value)) {
+      errors.push(`${path} must be an array`);
+      return [];
+    }
+    if (value.length > max) errors.push(`${path} has more than ${max} entries`);
+    return value.slice(0, max);
+  };
+  const str = (value: unknown, path: string, max: number, required = false): string | null => {
+    if (value === undefined || value === null || (typeof value === 'string' && value.trim() === '')) {
+      if (required) errors.push(`${path} is required`);
+      return null;
+    }
+    if (typeof value !== 'string') {
+      errors.push(`${path} must be a string`);
+      return null;
+    }
+    const s = value.trim();
+    if (s.length > max) errors.push(`${path} is longer than ${max} characters`);
+    return s;
+  };
+  const num = (value: unknown, path: string): number | null => {
+    if (value === undefined || value === null) return null;
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1_000_000) {
+      errors.push(`${path} must be a non-negative number`);
+      return null;
+    }
+    return value;
+  };
+  const duration = (value: unknown, path: string): string | null => {
+    const s = str(value, path, 40);
+    if (s !== null && !ISO_DURATION.test(s)) {
+      errors.push(`${path} must be an ISO 8601 duration such as PT30M`);
+      return null;
+    }
+    return s;
+  };
+
+  const root = obj(input, 'recipe');
+  const title = str(root.title, 'title', LIMITS.title, true) ?? '';
+  const times = obj(root.times, 'times');
+  const tips = obj(root.tips, 'tips');
+  const source = obj(root.source, 'source');
+  const sourceKind = source.kind ?? null;
+  if (sourceKind !== null && !['person', 'web', 'book', 'other'].includes(sourceKind as string)) {
+    errors.push('source.kind must be person, web, book, other or null');
+  }
+  const sourceUrl = str(source.url, 'source.url', 2000);
+  if (sourceUrl && !/^https?:\/\//i.test(sourceUrl)) errors.push('source.url must be an http(s) URL');
+
+  const recipe: Recipe = {
+    title,
+    description: str(root.description, 'description', LIMITS.longText),
+    yield: arr(root.yield, 'yield', 5).map((y, i) => {
+      const o = obj(y, `yield[${i}]`);
+      return { amount: num(o.amount, `yield[${i}].amount`), unit: str(o.unit, `yield[${i}].unit`, 60) };
+    }),
+    times: {
+      active: duration(times.active, 'times.active'),
+      waiting: arr(times.waiting, 'times.waiting', 5)
+        .map((w, i) => duration(w, `times.waiting[${i}]`))
+        .filter((w): w is string => w !== null),
+      note: str(times.note, 'times.note', LIMITS.shortText),
+    },
+    equipment: arr(root.equipment, 'equipment', LIMITS.listItems)
+      .map((e, i) => str(e, `equipment[${i}]`, LIMITS.shortText))
+      .filter((e): e is string => e !== null),
+    ingredientGroups: arr(root.ingredientGroups, 'ingredientGroups', LIMITS.groups).map((g, gi) => {
+      const group = obj(g, `ingredientGroups[${gi}]`);
+      return {
+        name: str(group.name, `ingredientGroups[${gi}].name`, LIMITS.shortText),
+        items: arr(group.items, `ingredientGroups[${gi}].items`, LIMITS.itemsPerGroup).map((it, ii) => {
+          const p = `ingredientGroups[${gi}].items[${ii}]`;
+          const item = obj(it, p);
+          const amount = num(item.amount, `${p}.amount`);
+          let amountMax = num(item.amountMax, `${p}.amountMax`);
+          if (amount === null || (amountMax !== null && amountMax <= amount)) amountMax = null;
+          return {
+            amount,
+            amountMax,
+            unit: str(item.unit, `${p}.unit`, 60),
+            name: str(item.name, `${p}.name`, LIMITS.shortText, true) ?? '',
+            text: str(item.text, `${p}.text`, LIMITS.shortText),
+            note: str(item.note, `${p}.note`, LIMITS.shortText),
+          };
+        }),
+      };
+    }),
+    stepGroups: arr(root.stepGroups, 'stepGroups', LIMITS.groups).map((g, gi) => {
+      const group = obj(g, `stepGroups[${gi}]`);
+      return {
+        name: str(group.name, `stepGroups[${gi}].name`, LIMITS.shortText),
+        steps: arr(group.steps, `stepGroups[${gi}].steps`, LIMITS.itemsPerGroup).map((s, si) => {
+          const p = `stepGroups[${gi}].steps[${si}]`;
+          const step = obj(s, p);
+          const temp = step.temperature === null || step.temperature === undefined ? null : obj(step.temperature, `${p}.temperature`);
+          const dur = step.duration === null || step.duration === undefined ? null : obj(step.duration, `${p}.duration`);
+          const tempValue = temp ? num(temp.value, `${p}.temperature.value`) : null;
+          const durMin = dur ? duration(dur.min, `${p}.duration.min`) : null;
+          return {
+            text: str(step.text, `${p}.text`, LIMITS.longText, true) ?? '',
+            method: str(step.method, `${p}.method`, 60),
+            temperature: tempValue === null ? null : { value: tempValue, approx: temp?.approx === true },
+            duration: durMin === null ? null : { min: durMin, max: dur ? duration(dur.max, `${p}.duration.max`) : null },
+            doneWhen: str(step.doneWhen, `${p}.doneWhen`, LIMITS.shortText),
+          };
+        }),
+      };
+    }),
+    notes: arr(root.notes, 'notes', LIMITS.listItems)
+      .map((n, i) => str(n, `notes[${i}]`, LIMITS.longText))
+      .filter((n): n is string => n !== null),
+    tips: {
+      makeAhead: str(tips.makeAhead, 'tips.makeAhead', LIMITS.longText),
+      storage: str(tips.storage, 'tips.storage', LIMITS.longText),
+      serving: str(tips.serving, 'tips.serving', LIMITS.longText),
+    },
+    gaps: arr(root.gaps, 'gaps', LIMITS.listItems)
+      .map((g, i) => str(g, `gaps[${i}]`, LIMITS.shortText))
+      .filter((g): g is string => g !== null),
+    source: {
+      kind: (sourceKind as Recipe['source']['kind']) ?? null,
+      label: str(source.label, 'source.label', LIMITS.shortText),
+      url: sourceUrl,
+    },
+  };
+  // Drop empty groups the editor may leave behind.
+  recipe.ingredientGroups = recipe.ingredientGroups.filter((g) => g.items.length > 0 || g.name);
+  recipe.stepGroups = recipe.stepGroups.filter((g) => g.steps.length > 0 || g.name);
+
+  if (JSON.stringify(recipe).length > LIMITS.totalBytes) errors.push('recipe is too large');
+  return errors.length ? { ok: false, errors } : { ok: true, recipe };
+}
+
+// ─── Formatting ───────────────────────────────────────────────────────────────
+
+const FRACTIONS: [number, string][] = [
+  [0.25, '¼'],
+  [0.5, '½'],
+  [0.75, '¾'],
+  [1 / 3, '⅓'],
+  [2 / 3, '⅔'],
+];
+
+/** 1.5 → "1½", 0.25 → "¼", 2 → "2", 1.2 → "1,2" (Danish decimal comma). */
+export function formatNumber(value: number, decimalComma = true): string {
+  const whole = Math.floor(value);
+  const rest = value - whole;
+  if (rest < 0.001) return String(whole);
+  for (const [fraction, glyph] of FRACTIONS) {
+    if (Math.abs(rest - fraction) < 0.01) return `${whole === 0 ? '' : whole}${glyph}`;
+  }
+  const s = String(Math.round(value * 100) / 100);
+  return decimalComma ? s.replace('.', ',') : s;
+}
+
+/** "2 spsk.", "2–3", "efter behov", "" */
+export function formatIngredientAmount(item: Ingredient): string {
+  if (item.amount === null) return item.text ?? '';
+  const n = item.amountMax !== null ? `${formatNumber(item.amount)}–${formatNumber(item.amountMax)}` : formatNumber(item.amount);
+  return item.unit ? `${n} ${item.unit}` : n;
+}
+
+export function formatYield(y: Amount[]): string {
+  return y
+    .map((a) => [a.amount === null ? null : formatNumber(a.amount), a.unit].filter(Boolean).join(' '))
+    .filter(Boolean)
+    .join(' / ');
+}
+
+export interface DurationWords {
+  minute: (n: number) => string;
+  hour: (n: number) => string;
+  day: (n: number) => string;
+}
+
+/** PT1H30M → "1 time 30 min", P2D → "2 døgn" (word functions come from the locale). */
+export function formatDuration(iso: string, words: DurationWords): string {
+  const m = iso.match(/^P(?:(\d+(?:[.,]\d+)?)D)?(?:T(?:(\d+(?:[.,]\d+)?)H)?(?:(\d+(?:[.,]\d+)?)M)?)?$/);
+  if (!m) return iso;
+  const toNum = (s: string | undefined) => (s ? Number(s.replace(',', '.')) : 0);
+  const parts: string[] = [];
+  const [d, h, min] = [toNum(m[1]), toNum(m[2]), toNum(m[3])];
+  if (d) parts.push(words.day(d));
+  if (h) parts.push(words.hour(h));
+  if (min) parts.push(words.minute(min));
+  return parts.join(' ') || iso;
+}
+
+// ─── Text form (editor, diff, search index) ──────────────────────────────────
+
+export interface TextLabels {
+  ingredients: string;
+  steps: string;
+  notes: string;
+  equipment: string;
+  yield: string;
+  time: string;
+  makeAhead: string;
+  storage: string;
+  serving: string;
+  source: string;
+}
+
+function ingredientLine(item: Ingredient): string {
+  const amount = item.amount === null ? '' : formatIngredientAmount(item);
+  const parts = [amount, item.name].filter(Boolean).join(' ');
+  const text = item.amount === null && item.text ? `, ${item.text}` : '';
+  const note = item.note ? ` (${item.note})` : '';
+  return `${parts}${text}${note}`;
+}
+
+function timeLine(recipe: Recipe, words: DurationWords): string {
+  const parts = [
+    recipe.times.active ? formatDuration(recipe.times.active, words) : null,
+    ...recipe.times.waiting.map((w) => formatDuration(w, words)),
+    recipe.times.note,
+  ].filter(Boolean);
+  return parts.join(', ');
+}
+
+/**
+ * The recipe as plain, editable text — what the manual editor shows and what the
+ * "proposed change" diff compares. parseRecipeText() reads it back.
+ */
+export function recipeToText(recipe: Recipe, labels: TextLabels, words: DurationWords): string {
+  const lines: string[] = [`# ${recipe.title}`];
+  if (recipe.description) lines.push('', recipe.description);
+  const meta: string[] = [];
+  if (recipe.yield.length) meta.push(`${labels.yield}: ${formatYield(recipe.yield)}`);
+  const time = timeLine(recipe, words);
+  if (time) meta.push(`${labels.time}: ${time}`);
+  if (recipe.equipment.length) meta.push(`${labels.equipment}: ${recipe.equipment.join(', ')}`);
+  if (meta.length) lines.push('', ...meta);
+
+  if (recipe.ingredientGroups.length) {
+    lines.push('', `## ${labels.ingredients}`);
+    for (const group of recipe.ingredientGroups) {
+      if (group.name) lines.push(`### ${group.name}`);
+      for (const item of group.items) lines.push(ingredientLine(item));
+    }
+  }
+  if (recipe.stepGroups.length) {
+    lines.push('', `## ${labels.steps}`);
+    for (const group of recipe.stepGroups) {
+      if (group.name) lines.push(`### ${group.name}`);
+      group.steps.forEach((step, i) => lines.push(`${i + 1}. ${step.text}`));
+    }
+  }
+  const tips: string[] = [];
+  if (recipe.tips.makeAhead) tips.push(`${labels.makeAhead}: ${recipe.tips.makeAhead}`);
+  if (recipe.tips.storage) tips.push(`${labels.storage}: ${recipe.tips.storage}`);
+  if (recipe.tips.serving) tips.push(`${labels.serving}: ${recipe.tips.serving}`);
+  if (recipe.notes.length || tips.length) {
+    lines.push('', `## ${labels.notes}`);
+    for (const note of recipe.notes) lines.push(`- ${note}`);
+    lines.push(...tips);
+  }
+  if (recipe.source.label || recipe.source.url) {
+    lines.push('', `${labels.source}: ${[recipe.source.label, recipe.source.url].filter(Boolean).join(' – ')}`);
+  }
+  return lines.join('\n');
+}
+
+const UNITS = [
+  'g', 'kg', 'mg', 'l', 'dl', 'cl', 'ml', 'spsk.', 'spsk', 'tsk.', 'tsk', 'knsp.', 'knsp', 'stk.', 'stk', 'fed', 'dåse', 'dåser',
+  'pk.', 'pk', 'pakke', 'pakker', 'bundt', 'bdt.', 'skive', 'skiver', 'kop', 'kopper', 'håndfuld', 'nip', 'tbsp', 'tsp', 'cup', 'cups',
+  'oz', 'lb', 'pinch', 'clove', 'cloves', 'slice', 'slices', 'can', 'cans',
+];
+const UNICODE_FRACTIONS: Record<string, number> = { '¼': 0.25, '½': 0.5, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3 };
+
+function parseNumber(token: string): number | null {
+  const m = token.match(/^(\d+)?([¼½¾⅓⅔])$/);
+  if (m) return Number(m[1] ?? 0) + (UNICODE_FRACTIONS[m[2] ?? ''] ?? 0);
+  const frac = token.match(/^(\d+)\/(\d+)$/);
+  if (frac) return Number(frac[2]) ? Number(frac[1]) / Number(frac[2]) : null;
+  if (/^\d+(?:[.,]\d+)?$/.test(token)) return Number(token.replace(',', '.'));
+  return null;
+}
+
+/** "2–3 spsk. sort peber (groft stødt)" → an Ingredient. Lines without an amount keep it all in name. */
+export function parseIngredientLine(line: string): Ingredient {
+  let rest = line.trim();
+  let note: string | null = null;
+  const noteMatch = rest.match(/\s*\(([^()]*)\)\s*$/);
+  if (noteMatch) {
+    note = noteMatch[1]?.trim() || null;
+    rest = rest.slice(0, noteMatch.index).trim();
+  }
+  const m = rest.match(/^(\d+(?:[.,]\d+)?|\d*[¼½¾⅓⅔]|\d+\/\d+)(?:\s*[-–]\s*(\d+(?:[.,]\d+)?|\d*[¼½¾⅓⅔]|\d+\/\d+))?\s+(.*)$/);
+  if (!m) {
+    const comma = rest.lastIndexOf(', ');
+    if (comma > 0) return { amount: null, amountMax: null, unit: null, name: rest.slice(0, comma), text: rest.slice(comma + 2), note };
+    return { amount: null, amountMax: null, unit: null, name: rest, text: null, note };
+  }
+  const amount = parseNumber(m[1] ?? '');
+  const amountMax = m[2] ? parseNumber(m[2]) : null;
+  let name = (m[3] ?? '').trim();
+  let unit: string | null = null;
+  const firstWord = name.split(/\s+/)[0] ?? '';
+  if (UNITS.includes(firstWord.toLowerCase()) && name.length > firstWord.length) {
+    unit = firstWord;
+    name = name.slice(firstWord.length).trim();
+  }
+  return { amount, amountMax, unit, name, text: null, note };
+}
+
+/**
+ * Reads the editor text back into a recipe. Lines that did not change keep their full
+ * structure from `previous` (step temperatures, ingredient notes …); changed lines are parsed.
+ */
+export function parseRecipeText(text: string, previous: Recipe, labels: TextLabels, words: DurationWords): Recipe {
+  const prevIngredients = new Map<string, Ingredient>();
+  for (const g of previous.ingredientGroups) for (const it of g.items) prevIngredients.set(ingredientLine(it), it);
+  const prevSteps = new Map<string, Step>();
+  for (const g of previous.stepGroups) for (const s of g.steps) prevSteps.set(s.text, s);
+
+  const recipe: Recipe = {
+    ...previous,
+    title: previous.title,
+    description: null,
+    equipment: [],
+    ingredientGroups: [],
+    stepGroups: [],
+    notes: [],
+    tips: { makeAhead: null, storage: null, serving: null },
+  };
+  let section: 'head' | 'ingredients' | 'steps' | 'notes' | 'other' = 'head';
+  const description: string[] = [];
+  let yieldSeen = false;
+  let timeSeen = false;
+  let sourceSeen = false;
+  const prefix = (line: string, label: string) => (line.toLowerCase().startsWith(`${label.toLowerCase()}:`) ? line.slice(label.length + 1).trim() : null);
+
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (line.startsWith('# ')) {
+      recipe.title = line.slice(2).trim();
+      continue;
+    }
+    if (line.startsWith('## ')) {
+      const heading = line.slice(3).trim().toLowerCase();
+      section =
+        heading === labels.ingredients.toLowerCase()
+          ? 'ingredients'
+          : heading === labels.steps.toLowerCase()
+            ? 'steps'
+            : heading === labels.notes.toLowerCase()
+              ? 'notes'
+              : 'other';
+      continue;
+    }
+    if (line.startsWith('### ')) {
+      const name = line.slice(4).trim();
+      if (section === 'ingredients') recipe.ingredientGroups.push({ name, items: [] });
+      if (section === 'steps') recipe.stepGroups.push({ name, steps: [] });
+      continue;
+    }
+
+    const src = prefix(line, labels.source);
+    if (src !== null) {
+      sourceSeen = true;
+      const [label, url] = src.split(' – ');
+      const isUrl = (s: string | undefined) => Boolean(s && /^https?:\/\//.test(s));
+      recipe.source = {
+        ...previous.source,
+        label: isUrl(label) ? null : (label?.trim() ?? null) || null,
+        url: isUrl(url) ? url!.trim() : isUrl(label) ? label!.trim() : null,
+      };
+      continue;
+    }
+
+    if (section === 'head') {
+      const y = prefix(line, labels.yield);
+      const tm = prefix(line, labels.time);
+      const eq = prefix(line, labels.equipment);
+      if (y !== null) {
+        yieldSeen = true;
+        recipe.yield =
+          y === formatYield(previous.yield)
+            ? previous.yield
+            : y.split(' / ').map((part) => {
+                const p = parseIngredientLine(part);
+                return p.amount === null ? { amount: null, unit: part.trim() } : { amount: p.amount, unit: [p.unit, p.name].filter(Boolean).join(' ') || null };
+              });
+      } else if (tm !== null) {
+        timeSeen = true;
+        recipe.times = tm === timeLine(previous, words) ? previous.times : { active: null, waiting: [], note: tm };
+      } else if (eq !== null) {
+        recipe.equipment = eq.split(',').map((e) => e.trim()).filter(Boolean);
+      } else {
+        description.push(line);
+      }
+    } else if (section === 'ingredients') {
+      if (recipe.ingredientGroups.length === 0) recipe.ingredientGroups.push({ name: null, items: [] });
+      const item = prevIngredients.get(line) ?? parseIngredientLine(line.replace(/^[-•*]\s*/, ''));
+      recipe.ingredientGroups[recipe.ingredientGroups.length - 1]!.items.push(item);
+    } else if (section === 'steps') {
+      if (recipe.stepGroups.length === 0) recipe.stepGroups.push({ name: null, steps: [] });
+      const stepText = line.replace(/^\d+[.)]\s*/, '').replace(/^[-•*]\s*/, '');
+      const step = prevSteps.get(stepText) ?? { text: stepText, method: null, temperature: null, duration: null, doneWhen: null };
+      recipe.stepGroups[recipe.stepGroups.length - 1]!.steps.push(step);
+    } else if (section === 'notes') {
+      const mk = prefix(line, labels.makeAhead);
+      const st = prefix(line, labels.storage);
+      const sv = prefix(line, labels.serving);
+      if (mk !== null) recipe.tips.makeAhead = mk || null;
+      else if (st !== null) recipe.tips.storage = st || null;
+      else if (sv !== null) recipe.tips.serving = sv || null;
+      else recipe.notes.push(line.replace(/^[-•*]\s*/, ''));
+    }
+  }
+  recipe.description = description.join('\n') || null;
+  if (!yieldSeen) recipe.yield = [];
+  if (!timeSeen) recipe.times = { active: null, waiting: [], note: null };
+  if (!sourceSeen) recipe.source = { ...previous.source, label: null, url: null };
+  return recipe;
+}
+
+/** Text for the search index. */
+export function searchFields(recipe: Recipe): { ingredients: string; steps: string; notes: string } {
+  return {
+    ingredients: recipe.ingredientGroups.flatMap((g) => [g.name ?? '', ...g.items.map((i) => `${i.name} ${i.note ?? ''}`)]).join(' '),
+    steps: recipe.stepGroups.flatMap((g) => [g.name ?? '', ...g.steps.map((s) => s.text)]).join(' '),
+    notes: [recipe.description ?? '', ...recipe.notes, recipe.tips.makeAhead ?? '', recipe.tips.storage ?? '', recipe.tips.serving ?? '', recipe.source.label ?? '']
+      .join(' ')
+      .trim(),
+  };
+}
+
+// ─── Line diff (for "proposed change") ───────────────────────────────────────
+
+export type DiffLine = { kind: 'same' | 'added' | 'removed'; text: string };
+
+/** Longest-common-subsequence line diff. Recipes are short, so O(n·m) is fine. */
+export function diffLines(before: string[], after: string[]): DiffLine[] {
+  const n = before.length;
+  const m = after.length;
+  const lcs: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      lcs[i]![j] = before[i] === after[j] ? lcs[i + 1]![j + 1]! + 1 : Math.max(lcs[i + 1]![j]!, lcs[i]![j + 1]!);
+    }
+  }
+  const out: DiffLine[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < n && j < m) {
+    if (before[i] === after[j]) {
+      out.push({ kind: 'same', text: before[i]! });
+      i++;
+      j++;
+    } else if (lcs[i + 1]![j]! >= lcs[i]![j + 1]!) {
+      out.push({ kind: 'removed', text: before[i++]! });
+    } else {
+      out.push({ kind: 'added', text: after[j++]! });
+    }
+  }
+  while (i < n) out.push({ kind: 'removed', text: before[i++]! });
+  while (j < m) out.push({ kind: 'added', text: after[j++]! });
+  return out;
+}
+
+export function emptyRecipe(title = ''): Recipe {
+  return {
+    title,
+    description: null,
+    yield: [],
+    times: { active: null, waiting: [], note: null },
+    equipment: [],
+    ingredientGroups: [],
+    stepGroups: [],
+    notes: [],
+    tips: { makeAhead: null, storage: null, serving: null },
+    gaps: [],
+    source: { kind: null, label: null, url: null },
+  };
+}

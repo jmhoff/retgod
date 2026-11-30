@@ -20,6 +20,21 @@ export type ErrorCode =
   | 'INVITE_INVALID'
   | 'TOO_MANY_COLLECTIONS'
   | 'TOO_MANY_INVITES'
+  | 'INVALID_RECIPE'
+  | 'INVALID_TAG'
+  | 'VERSION_CONFLICT'
+  | 'INVALID_URL'
+  | 'URL_NOT_A_PAGE'
+  | 'URL_NOT_FOUND'
+  | 'URL_BLOCKED'
+  | 'IMPORT_EMPTY'
+  | 'IMPORT_TOO_LONG'
+  | 'AI_UNAVAILABLE'
+  | 'AI_FAILED'
+  | 'INVALID_PROMPT'
+  | 'INVALID_PHOTO'
+  | 'PHOTO_TOO_LARGE'
+  | 'TOO_MANY_PHOTOS'
   | 'INTERNAL';
 
 export class ApiError extends Error {

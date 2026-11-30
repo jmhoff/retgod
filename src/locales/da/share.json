@@ -1,0 +1,112 @@
+{
+  "labels": {
+    "ingredients": {
+      "text": "Ingredienser",
+      "context": "Recipe view label: ingredients"
+    },
+    "steps": {
+      "text": "Sådan gør du",
+      "context": "Recipe view label: steps"
+    },
+    "notes": {
+      "text": "Noter",
+      "context": "Recipe view label: notes"
+    },
+    "note": {
+      "text": "Note",
+      "context": "Recipe view label: note"
+    },
+    "tips": {
+      "text": "Gode råd",
+      "context": "Recipe view label: tips"
+    },
+    "makeAhead": {
+      "text": "Kan laves i forvejen",
+      "context": "Recipe view label: makeAhead"
+    },
+    "storage": {
+      "text": "Opbevaring",
+      "context": "Recipe view label: storage"
+    },
+    "serving": {
+      "text": "Servering",
+      "context": "Recipe view label: serving"
+    },
+    "gaps": {
+      "text": "Det står der ikke",
+      "context": "Recipe view label: gaps"
+    },
+    "equipment": {
+      "text": "Udstyr",
+      "context": "Recipe view label: equipment"
+    },
+    "approx": {
+      "text": "ca.",
+      "context": "Recipe view label: approx"
+    },
+    "doneWhen": {
+      "text": "Færdig når",
+      "context": "Recipe view label: doneWhen"
+    },
+    "source": {
+      "text": "Kilde",
+      "context": "Recipe view label: source"
+    }
+  },
+  "durations": {
+    "minute": {
+      "text": "{n} min",
+      "context": "Duration word (minute); {n} is the number",
+      "variables": {
+        "n": "Number"
+      }
+    },
+    "hour": {
+      "text": "{n} time",
+      "context": "Duration word (hour); {n} is the number",
+      "variables": {
+        "n": "Number"
+      }
+    },
+    "hours": {
+      "text": "{n} timer",
+      "context": "Duration word (hours); {n} is the number",
+      "variables": {
+        "n": "Number"
+      }
+    },
+    "day": {
+      "text": "{n} døgn",
+      "context": "Duration word (day); {n} is the number",
+      "variables": {
+        "n": "Number"
+      }
+    },
+    "days": {
+      "text": "{n} døgn",
+      "context": "Duration word (days); {n} is the number",
+      "variables": {
+        "n": "Number"
+      }
+    }
+  },
+  "sharedFrom": {
+    "text": "Delt fra Ret godt – familiens opskrifter",
+    "context": "Footer on the public share page"
+  },
+  "goneTitle": {
+    "text": "Linket virker ikke længere",
+    "context": "Heading when a share link was withdrawn or never existed"
+  },
+  "goneText": {
+    "text": "Den, der delte opskriften, har trukket linket tilbage. Bed om et nyt.",
+    "context": "Text when a share link does not work"
+  },
+  "photoAlt": {
+    "text": "Foto af {title}",
+    "context": "Alt text of a recipe photo on the share page",
+    "variables": {
+      "title": "Recipe title"
+    }
+  }
+}

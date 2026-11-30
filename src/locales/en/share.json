@@ -1,0 +1,112 @@
+{
+  "labels": {
+    "ingredients": {
+      "text": "Ingredients",
+      "context": "Recipe view label: ingredients"
+    },
+    "steps": {
+      "text": "Method",
+      "context": "Recipe view label: steps"
+    },
+    "notes": {
+      "text": "Notes",
+      "context": "Recipe view label: notes"
+    },
+    "note": {
+      "text": "Note",
+      "context": "Recipe view label: note"
+    },
+    "tips": {
+      "text": "Tips",
+      "context": "Recipe view label: tips"
+    },
+    "makeAhead": {
+      "text": "Make ahead",
+      "context": "Recipe view label: makeAhead"
+    },
+    "storage": {
+      "text": "Storage",
+      "context": "Recipe view label: storage"
+    },
+    "serving": {
+      "text": "Serving",
+      "context": "Recipe view label: serving"
+    },
+    "gaps": {
+      "text": "Not in the recipe",
+      "context": "Recipe view label: gaps"
+    },
+    "equipment": {
+      "text": "Equipment",
+      "context": "Recipe view label: equipment"
+    },
+    "approx": {
+      "text": "about",
+      "context": "Recipe view label: approx"
+    },
+    "doneWhen": {
+      "text": "Done when",
+      "context": "Recipe view label: doneWhen"
+    },
+    "source": {
+      "text": "Source",
+      "context": "Recipe view label: source"
+    }
+  },
+  "durations": {
+    "minute": {
+      "text": "{n} min",
+      "context": "Duration word (minute); {n} is the number",
+      "variables": {
+        "n": "Number"
+      }
+    },
+    "hour": {
+      "text": "{n} hour",
+      "context": "Duration word (hour); {n} is the number",
+      "variables": {
+        "n": "Number"
+      }
+    },
+    "hours": {
+      "text": "{n} hours",
+      "context": "Duration word (hours); {n} is the number",
+      "variables": {
+        "n": "Number"
+      }
+    },
+    "day": {
+      "text": "{n} day",
+      "context": "Duration word (day); {n} is the number",
+      "variables": {
+        "n": "Number"
+      }
+    },
+    "days": {
+      "text": "{n} days",
+      "context": "Duration word (days); {n} is the number",
+      "variables": {
+        "n": "Number"
+      }
+    }
+  },
+  "sharedFrom": {
+    "text": "Shared from Ret godt – the family's recipes",
+    "context": "Footer on the public share page"
+  },
+  "goneTitle": {
+    "text": "This link no longer works",
+    "context": "Heading when a share link was withdrawn or never existed"
+  },
+  "goneText": {
+    "text": "Whoever shared the recipe has withdrawn the link. Ask for a new one.",
+    "context": "Text when a share link does not work"
+  },
+  "photoAlt": {
+    "text": "Photo of {title}",
+    "context": "Alt text of a recipe photo on the share page",
+    "variables": {
+      "title": "Recipe title"
+    }
+  }
+}

@@ -4,6 +4,7 @@
 //   GET    /api/collections/:id/members                  → members + active invite count
 //   POST   /api/collections/:id/invites                  → new invitation link (any member)
 //   DELETE /api/collections/:id/invites                  → withdraw all links (owner)
+//   DELETE /api/collections/:id                         → delete it with everything in it (owner)
 //   POST   /api/invites/lookup  { token }                → public: which collection a link is for
 //   POST   /api/invites/accept  { token }                → join it (logged in)
 import { ApiError, clientIp, json, parseName, readJson, type AuthedCtx, type Ctx } from '../lib/http.ts';
@@ -17,6 +18,7 @@ import {
   revokeInvites,
 } from '../services/collections.ts';
 import { checkRateLimit } from '../services/rateLimit.ts';
+import { deleteCollection } from '../services/recipes.ts';
 
 export async function postCollection(ctx: AuthedCtx): Promise<Response> {
   const body = await readJson(ctx.request);
@@ -72,4 +74,10 @@ export async function acceptInvite(ctx: AuthedCtx): Promise<Response> {
   if (!invite) throw new ApiError(404, 'INVITE_INVALID');
   await joinCollection(ctx.env.DB, invite.collection_id, ctx.user.id);
   return json({ collection_id: invite.collection_id, collection_name: invite.collection_name });
+}
+
+export async function deleteCollectionRoute(ctx: AuthedCtx, collectionId: string): Promise<Response> {
+  await requireRole(ctx.env.DB, collectionId, ctx.user.id, 'owner');
+  await deleteCollection(ctx.env, collectionId);
+  return json({ ok: true });
 }

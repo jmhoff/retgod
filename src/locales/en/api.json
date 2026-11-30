@@ -67,6 +67,66 @@
     "INTERNAL": {
       "text": "Something went wrong. Please try again in a moment.",
       "context": "API error INTERNAL (fallback text; the app shows its own errors.INTERNAL)"
+    },
+    "INVALID_RECIPE": {
+      "text": "The recipe could not be saved because something in it doesn't fit.",
+      "context": "API error INVALID_RECIPE (fallback text; the app shows its own errors.INVALID_RECIPE)"
+    },
+    "INVALID_TAG": {
+      "text": "A tag can be at most 40 characters, and a recipe can have 12 tags.",
+      "context": "API error INVALID_TAG (fallback text; the app shows its own errors.INVALID_TAG)"
+    },
+    "VERSION_CONFLICT": {
+      "text": "Someone else just changed the recipe. Load the new version and try again.",
+      "context": "API error VERSION_CONFLICT (fallback text; the app shows its own errors.VERSION_CONFLICT)"
+    },
+    "INVALID_URL": {
+      "text": "That doesn't look like a web address.",
+      "context": "API error INVALID_URL (fallback text; the app shows its own errors.INVALID_URL)"
+    },
+    "URL_NOT_A_PAGE": {
+      "text": "The link doesn't point to a web page.",
+      "context": "API error URL_NOT_A_PAGE (fallback text; the app shows its own errors.URL_NOT_A_PAGE)"
+    },
+    "URL_NOT_FOUND": {
+      "text": "The page doesn't exist. Check the link.",
+      "context": "API error URL_NOT_FOUND (fallback text; the app shows its own errors.URL_NOT_FOUND)"
+    },
+    "URL_BLOCKED": {
+      "text": "The site won't let us fetch the recipe. Copy the text from the page and paste it under Text instead.",
+      "context": "API error URL_BLOCKED (fallback text; the app shows its own errors.URL_BLOCKED)"
+    },
+    "IMPORT_EMPTY": {
+      "text": "There isn't enough text for a recipe.",
+      "context": "API error IMPORT_EMPTY (fallback text; the app shows its own errors.IMPORT_EMPTY)"
+    },
+    "IMPORT_TOO_LONG": {
+      "text": "The text is too long. Paste just the recipe.",
+      "context": "API error IMPORT_TOO_LONG (fallback text; the app shows its own errors.IMPORT_TOO_LONG)"
+    },
+    "AI_UNAVAILABLE": {
+      "text": "Automatic reading isn't available here.",
+      "context": "API error AI_UNAVAILABLE (fallback text; the app shows its own errors.AI_UNAVAILABLE)"
+    },
+    "AI_FAILED": {
+      "text": "We couldn't read the recipe right now. Try again in a moment.",
+      "context": "API error AI_FAILED (fallback text; the app shows its own errors.AI_FAILED)"
+    },
+    "INVALID_PROMPT": {
+      "text": "Write a change or a question of at most 2000 characters.",
+      "context": "API error INVALID_PROMPT (fallback text; the app shows its own errors.INVALID_PROMPT)"
+    },
+    "INVALID_PHOTO": {
+      "text": "The photo couldn't be used. Try another one.",
+      "context": "API error INVALID_PHOTO (fallback text; the app shows its own errors.INVALID_PHOTO)"
+    },
+    "PHOTO_TOO_LARGE": {
+      "text": "The photo is too large.",
+      "context": "API error PHOTO_TOO_LARGE (fallback text; the app shows its own errors.PHOTO_TOO_LARGE)"
+    },
+    "TOO_MANY_PHOTOS": {
+      "text": "The recipe already has 30 photos.",
+      "context": "API error TOO_MANY_PHOTOS (fallback text; the app shows its own errors.TOO_MANY_PHOTOS)"
     }
   }
 }
