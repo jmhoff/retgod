@@ -16,8 +16,8 @@
     "db:migrate:prod": "wrangler d1 migrations apply DB --remote --env prod",
     "db:migrations:list:preview": "wrangler d1 migrations list DB --remote --env preview",
     "db:migrations:list:prod": "wrangler d1 migrations list DB --remote --env prod",
-    "deploy:preview": "npm run build && node scripts/ensure-d1.mjs preview && npm run db:migrate:preview && wrangler deploy --env preview",
-    "deploy": "npm run build && node scripts/ensure-d1.mjs prod && npm run db:migrate:prod && wrangler deploy --env prod"
+    "deploy:preview": "npm run build && node scripts/ensure-resources.mjs preview && npm run db:migrate:preview && wrangler deploy --env preview",
+    "deploy": "npm run build && node scripts/ensure-resources.mjs prod && npm run db:migrate:prod && wrangler deploy --env prod"
   },
   "devDependencies": {
     "@cloudflare/puppeteer": "^2.0.1",

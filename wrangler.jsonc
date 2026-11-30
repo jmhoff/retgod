@@ -26,9 +26,9 @@
 
   // ─── Environments ───────────────────────────────────────────────────────────
   // Bindings are not inherited by named environments, so each lists all of them.
-  // No resource ids: `wrangler deploy` creates missing KV and R2 itself (automatic
-  // provisioning) and keeps using them; D1 is found by database_name and created
-  // before migrations by scripts/ensure-d1.mjs.
+  // No resource ids here: scripts/ensure-resources.mjs (run by the deploy scripts) creates the
+  // D1 database if missing and finds or creates the KV namespace "<worker name>-sessions",
+  // writing its id in for the deploy. R2 buckets are found by name by `wrangler deploy` itself.
   "env": {
     "preview": {
       "name": "retgod-preview",
