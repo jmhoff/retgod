@@ -35,7 +35,7 @@
     "context": "Hidden label of the text area"
   },
   "textPlaceholder": {
-    "text": "Paste the recipe here …",
+    "text": "Paste the recipe here as it is – from an email, a note or a web page. It doesn't need to be tidy or cleaned up.",
     "context": "Placeholder of the text area"
   },
   "urlLabel": {

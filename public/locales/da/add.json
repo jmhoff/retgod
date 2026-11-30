@@ -35,7 +35,7 @@
     "context": "Hidden label of the text area"
   },
   "textPlaceholder": {
-    "text": "Sæt opskriften ind her …",
+    "text": "Sæt opskriften ind her, som den er – fra en mail, en note eller en webside. Den behøver ikke være pæn eller ryddet op.",
     "context": "Placeholder of the text area"
   },
   "urlLabel": {
