@@ -19,6 +19,7 @@ export function renderLabels(): RenderLabels {
     notes: l('notes'),
     note: l('note'),
     tip: l('tip'),
+    about: l('about'),
     gaps: l('gaps'),
     removeGap: t('recipe.removeGap'),
     equipment: l('equipment'),
@@ -38,6 +39,7 @@ export function textLabels(): TextLabels {
     yield: l('yield'),
     time: l('time'),
     tips: l('tips'),
+    about: l('about'),
     gaps: l('gaps'),
     source: l('source'),
   };

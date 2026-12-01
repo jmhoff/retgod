@@ -145,6 +145,10 @@
       "text": "Tips",
       "context": "Recipe label \"tips\": heading of the tips section in the text editor (keep it short, no colon)"
     },
+    "about": {
+      "text": "Om opskriften",
+      "context": "Recipe label \"about\": heading of the longer text at the bottom of a recipe (the story or thinking behind it), in the view and the text editor (keep it short, no colon)"
+    },
     "gaps": {
       "text": "Det står der ikke",
       "context": "Recipe label \"gaps\" (view, editor headings and lines – keep it short, no colon)"

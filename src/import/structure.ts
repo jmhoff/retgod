@@ -91,7 +91,12 @@ export async function promptRecipe(env: Env, args: { recipe: Recipe; version: nu
       return { kind: 'answer', answer: answer.answer.trim().slice(0, 2000) };
     }
     if (answer.kind === 'edit') {
-      const result = validateRecipe(answer.recipe);
+      // A long "about" text the model left out of its answer is kept, not proposed for deletion.
+      const edited = answer.recipe;
+      if (edited && typeof edited === 'object' && !Array.isArray(edited) && !('about' in edited)) {
+        (edited as Record<string, unknown>).about = args.recipe.about;
+      }
+      const result = validateRecipe(edited);
       if (result.ok) {
         return { kind: 'edit', recipe: result.recipe, summary: typeof answer.summary === 'string' ? answer.summary.trim().slice(0, 500) : '' };
       }

@@ -42,6 +42,7 @@ export function renderLabels(locale: Locale): RenderLabels {
     notes: l('notes'),
     note: l('note'),
     tip: l('tip'),
+    about: l('about'),
     gaps: l('gaps'),
     equipment: l('equipment'),
     approx: l('approx'),

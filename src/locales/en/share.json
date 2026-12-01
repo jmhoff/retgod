@@ -39,6 +39,10 @@
     "tip": {
       "text": "Tip",
       "context": "Label on a tip card at the bottom of a shared recipe"
+    },
+    "about": {
+      "text": "About this recipe",
+      "context": "Heading of the longer text at the bottom of a shared recipe (the story or thinking behind it)"
     }
   },
   "durations": {

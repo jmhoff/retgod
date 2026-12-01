@@ -49,6 +49,8 @@ export interface Recipe {
   notes: string[];
   /** Good advice, any number, shown as cards at the bottom (make ahead, storage, serving …). */
   tips: string[];
+  /** A longer text at the very bottom: the story or the thinking behind the recipe. Paragraphs. */
+  about: string | null;
   /** What the import could not find (shown as holes, never filled in by the AI). */
   gaps: string[];
   source: { kind: 'person' | 'web' | 'book' | 'other' | null; label: string | null; url: string | null };
@@ -58,6 +60,7 @@ export const LIMITS = {
   title: 200,
   shortText: 300,
   longText: 4000,
+  aboutText: 20_000,
   listItems: 60,
   groups: 20,
   itemsPerGroup: 100,
@@ -202,6 +205,7 @@ export function validateRecipe(input: unknown): ValidationResult {
           .map((tip, i) => str(tip, `tips[${i}]`, LIMITS.longText))
           .filter((tip): tip is string => tip !== null)
       : legacyTips(root.tips),
+    about: str(root.about, 'about', LIMITS.aboutText),
     gaps: arr(root.gaps, 'gaps', LIMITS.listItems)
       .map((g, i) => str(g, `gaps[${i}]`, LIMITS.shortText))
       .filter((g): g is string => g !== null),
@@ -295,6 +299,7 @@ export interface TextLabels {
   yield: string;
   time: string;
   tips: string;
+  about: string;
   gaps: string;
   source: string;
 }
@@ -363,6 +368,10 @@ export function recipeToText(recipe: Recipe, labels: TextLabels, words: Duration
   if (recipe.tips.length) {
     lines.push('', `## ${labels.tips}`);
     for (const tip of recipe.tips) lines.push(multiline('- ', tip));
+  }
+  if (recipe.about) {
+    // Free text in paragraphs, written as is: blank lines separate paragraphs, no indenting.
+    lines.push('', `## ${labels.about}`, recipe.about);
   }
   if (recipe.gaps.length) {
     lines.push('', `## ${labels.gaps}`);
@@ -438,10 +447,12 @@ export function parseRecipeText(text: string, previous: Recipe, labels: TextLabe
     stepGroups: [],
     notes: [],
     tips: [],
+    about: null,
     gaps: [],
   };
-  let section: 'head' | 'ingredients' | 'steps' | 'notes' | 'tips' | 'gaps' | 'other' = 'head';
+  let section: 'head' | 'ingredients' | 'steps' | 'notes' | 'tips' | 'about' | 'gaps' | 'other' = 'head';
   const description: string[] = [];
+  const about: string[] = [];
   /** Where an indented continuation line goes: appended to the value last written. */
   let continueWith: ((line: string) => void) | null = null;
   let otherHeading = '';
@@ -457,7 +468,10 @@ export function parseRecipeText(text: string, previous: Recipe, labels: TextLabe
     }
     const line = raw.trim();
     continueWith = null;
-    if (!line) continue;
+    if (!line) {
+      if (section === 'about') about.push('');
+      continue;
+    }
     if (line.startsWith('# ')) {
       recipe.title = line.slice(2).trim();
       continue;
@@ -474,12 +488,14 @@ export function parseRecipeText(text: string, previous: Recipe, labels: TextLabe
               ? 'notes'
               : heading === labels.tips.toLowerCase()
                 ? 'tips'
-                : heading === labels.gaps.toLowerCase()
-                  ? 'gaps'
-                  : 'other';
+                : heading === labels.about.toLowerCase()
+                  ? 'about'
+                  : heading === labels.gaps.toLowerCase()
+                    ? 'gaps'
+                    : 'other';
       continue;
     }
-    if (line.startsWith('### ')) {
+    if (line.startsWith('### ') && section !== 'about') {
       const name = line.slice(4).trim();
       if (section === 'ingredients') recipe.ingredientGroups.push({ name, items: [] });
       if (section === 'steps') recipe.stepGroups.push({ name, steps: [] });
@@ -546,6 +562,8 @@ export function parseRecipeText(text: string, previous: Recipe, labels: TextLabe
       list.push(line.replace(/^[-•*]\s*/, ''));
       const index = list.length - 1;
       continueWith = (more) => (list[index] = `${list[index]}\n${more}`);
+    } else if (section === 'about') {
+      about.push(line);
     } else if (section === 'gaps') {
       recipe.gaps.push(line.replace(/^[-•*]\s*/, ''));
     } else {
@@ -554,6 +572,7 @@ export function parseRecipeText(text: string, previous: Recipe, labels: TextLabe
     }
   }
   recipe.description = description.join('\n').trim() || null;
+  recipe.about = about.join('\n').replace(/\n{3,}/g, '\n\n').trim() || null;
   const trimEnd = (s: string) => s.replace(/\s+$/, '');
   recipe.notes = recipe.notes.map(trimEnd);
   recipe.tips = recipe.tips.map(trimEnd);
@@ -569,7 +588,7 @@ export function searchFields(recipe: Recipe): { ingredients: string; steps: stri
   return {
     ingredients: recipe.ingredientGroups.flatMap((g) => [g.name ?? '', ...g.items.map((i) => `${i.name} ${i.note ?? ''}`)]).join(' '),
     steps: recipe.stepGroups.flatMap((g) => [g.name ?? '', ...g.steps.map((s) => s.text)]).join(' '),
-    notes: [recipe.description ?? '', ...recipe.notes, ...recipe.tips, recipe.source.label ?? '']
+    notes: [recipe.description ?? '', ...recipe.notes, ...recipe.tips, recipe.about ?? '', recipe.source.label ?? '']
       .join(' ')
       .trim(),
   };
@@ -619,6 +638,7 @@ export function emptyRecipe(title = ''): Recipe {
     stepGroups: [],
     notes: [],
     tips: [],
+    about: null,
     gaps: [],
     source: { kind: null, label: null, url: null },
   };

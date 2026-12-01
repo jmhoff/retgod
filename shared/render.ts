@@ -9,6 +9,7 @@ export interface RenderLabels {
   notes: string;
   note: string;
   tip: string;
+  about: string;
   gaps: string;
   /** Text of the per-item "remove" button on gaps; only the app passes it (not the share page). */
   removeGap?: string;
@@ -124,6 +125,11 @@ export function renderRecipeBody(recipe: Recipe, labels: RenderLabels): string {
   // Tips at the bottom, as cards like the notes.
   for (const tip of recipe.tips) {
     out.push(`<div class="note-card tip-card"><p class="note-label">${esc(labels.tip)}</p>${paragraphs(tip)}</div>`);
+  }
+
+  // The longer text last, in smaller, quieter type: background reading, not needed while cooking.
+  if (recipe.about) {
+    out.push(`<section class="recipe-about"><h2>${esc(labels.about)}</h2>${paragraphs(recipe.about)}</section>`);
   }
 
   if (recipe.source.label || recipe.source.url) {

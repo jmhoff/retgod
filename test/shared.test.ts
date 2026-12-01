@@ -9,10 +9,10 @@ import { brownies } from './fixtures.ts';
 const words = { minute: (n: number) => `${n} min`, hour: (n: number) => `${n} t`, day: (n: number) => `${n} døgn` };
 const textLabels: TextLabels = {
   ingredients: 'Ingredienser', steps: 'Sådan gør du', notes: 'Noter', equipment: 'Udstyr', yield: 'Giver',
-  time: 'Tid', tips: 'Tips', gaps: 'Det står der ikke', source: 'Kilde',
+  time: 'Tid', tips: 'Tips', about: 'Om opskriften', gaps: 'Det står der ikke', source: 'Kilde',
 };
 const renderLabels: RenderLabels = {
-  ingredients: 'Ingredienser', steps: 'Sådan gør du', notes: 'Noter', note: 'Note', tip: 'Tip', gaps: 'Det står der ikke', equipment: 'Udstyr', approx: 'ca.', doneWhen: 'Færdig når',
+  ingredients: 'Ingredienser', steps: 'Sådan gør du', notes: 'Noter', note: 'Note', tip: 'Tip', about: 'Om opskriften', gaps: 'Det står der ikke', equipment: 'Udstyr', approx: 'ca.', doneWhen: 'Færdig når',
   source: 'Kilde', words,
 };
 
@@ -187,6 +187,38 @@ describe('tips and gaps', () => {
     const withButtons = renderRecipeBody(recipe, { ...renderLabels, removeGap: 'Fjern' });
     expect(withButtons).toContain('<button class="gap-remove" type="button" data-gap-index="0">Fjern</button>');
     expect(withButtons).toContain('&lt;x&gt;');
+  });
+});
+
+describe('about (the longer text at the bottom)', () => {
+  const about = 'Opskriften er baseret på opvarmning.\nDerudover hjælper det.\n\nLang modning giver stabilisatoren tid.';
+
+  it('round-trips paragraphs through the text form', () => {
+    const recipe = { ...brownies(), tips: ['Kan fryses.'], about };
+    const text = recipeToText(recipe, textLabels, words);
+    expect(text).toContain(`## Om opskriften\n${about}`);
+    expect(parseRecipeText(text, recipe, textLabels, words)).toEqual(recipe);
+  });
+
+  it('reads plain typed paragraphs, collapsing extra blank lines', () => {
+    const text = `# Is\n\n## Om opskriften\nFørste afsnit.\n\n\n\nAndet afsnit\nmed to linjer.\n### Ikke en gruppe\n\nKilde: Mormor`;
+    const back = parseRecipeText(text, brownies(), textLabels, words);
+    expect(back.about).toBe('Første afsnit.\n\nAndet afsnit\nmed to linjer.\n### Ikke en gruppe');
+    expect(back.source.label).toBe('Mormor');
+  });
+
+  it('is optional, so old versions read as null', () => {
+    const old: Record<string, unknown> = { ...brownies() };
+    delete old.about;
+    const result = validateRecipe(old);
+    expect(result.ok && result.recipe.about).toBeNull();
+  });
+
+  it('renders last, before the source, escaped and in paragraphs', () => {
+    const recipe = { ...brownies(), tips: ['Server lun.'], about: '<b>Teori</b>\n\nAndet afsnit' };
+    const html = renderRecipeBody(recipe, renderLabels);
+    expect(html).toContain('<section class="recipe-about"><h2>Om opskriften</h2><p>&lt;b&gt;Teori&lt;/b&gt;</p><p>Andet afsnit</p></section>');
+    expect(html.indexOf('recipe-about')).toBeGreaterThan(html.indexOf('tip-card'));
   });
 });
 
