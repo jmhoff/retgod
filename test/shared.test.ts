@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { diffLines, parseIngredientLine, parseRecipeText, recipeToText, validateRecipe, type TextLabels } from '../shared/recipe.ts';
+import { diffLines, emptyRecipe, parseIngredientLine, parseRecipeText, recipeToText, stepIngredients, validateRecipe, type Ingredient, type Recipe, type Step, type TextLabels } from '../shared/recipe.ts';
 import { esc, renderRecipeBody, type RenderLabels } from '../shared/render.ts';
 import { cleanEmailText, mainText, recipeFromJsonLd } from '../src/import/clean.ts';
 import { normaliseRecipeUrl } from '../src/import/fetch.ts';
@@ -240,5 +240,50 @@ describe('ingredients without amounts', () => {
   it('knows small measures as units', () => {
     expect(parseIngredientLine('1 drys peber')).toMatchObject({ amount: 1, unit: 'drys', name: 'peber' });
     expect(parseIngredientLine('2 kviste rosmarin')).toMatchObject({ amount: 2, unit: 'kviste', name: 'rosmarin' });
+  });
+});
+
+describe('ingredients per step (cook mode)', () => {
+  const item = (name: string, amount: number | null = null): Ingredient => ({ amount, amountMax: null, unit: amount === null ? null : 'g', name, text: null, note: null });
+  const recipeWith = (ingredientGroups: Recipe['ingredientGroups'], stepGroups: Recipe['stepGroups']): Recipe => ({
+    ...emptyRecipe('Test'),
+    ingredientGroups,
+    stepGroups,
+  });
+  const step = (text: string): Step => ({ text, method: null, temperature: null, duration: null, doneWhen: null });
+  const names = (r: Recipe, gi: number, si: number) => stepIngredients(r, gi, si).map((i) => i.name);
+
+  it('finds ingredients by their last word and in Danish inflected forms', () => {
+    const r = brownies();
+    expect(names(r, 0, 0)).toEqual(['mørk chokolade']);
+    expect(names(r, 0, 1)).toEqual([]);
+    const r2 = recipeWith(
+      [{ name: null, items: [item('hvedemel'), item('mel'), item('koldt smør'), item('æg'), item('løg'), item('tomater')] }],
+      [{ name: null, steps: [step('Pisk æggene med smørret. Vend melet i.'), step('Steg løgene, og kom tomaterne i mellem tiden.')] }],
+    );
+    expect(names(r2, 0, 0)).toEqual(['mel', 'koldt smør', 'æg']);
+    expect(names(r2, 0, 1)).toEqual(['løg', 'tomater']);
+  });
+
+  it('does not match inside other words', () => {
+    const r = recipeWith([{ name: null, items: [item('mel'), item('is')] }], [{ name: null, steps: [step('Lad det stå imellem to plader, og server.')] }]);
+    expect(names(r, 0, 0)).toEqual([]);
+  });
+
+  it('prefers the ingredient group named like the step group', () => {
+    const r = recipeWith(
+      [
+        { name: 'Dej', items: [item('smør', 200), item('mel', 300)] },
+        { name: 'Fyld', items: [item('smør', 50), item('kanel', 10)] },
+      ],
+      [
+        { name: 'Dej', steps: [step('Smuldr smørret i melet.')] },
+        { name: 'Fyld', steps: [step('Rør smør og kanel sammen.')] },
+        { name: null, steps: [step('Smør formen.')] },
+      ],
+    );
+    expect(stepIngredients(r, 0, 0).map((i) => i.amount)).toEqual([200, 300]);
+    expect(stepIngredients(r, 1, 0).map((i) => i.amount)).toEqual([50, 10]);
+    expect(stepIngredients(r, 2, 0).map((i) => i.amount)).toEqual([200, 50]);
   });
 });

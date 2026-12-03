@@ -1,12 +1,14 @@
 // Cook mode (plan, step 9): the ingredients as a checklist, then one step at a time in big
 // text, and the screen kept on with the Screen Wake Lock API while it is open.
-import { formatDuration, formatIngredientAmount, formatNumber, type Recipe, type Step } from '../../shared/recipe.ts';
+import { formatDuration, formatIngredientAmount, formatNumber, stepIngredients, type Ingredient, type Recipe, type Step } from '../../shared/recipe.ts';
 import { renderLabels } from '../labels.ts';
 import { $, el, openDialog, t } from '../ui.ts';
 
 interface Page {
   group: string | null;
   step: Step;
+  /** The ingredients the step mentions (a guess from the text; see stepIngredients()). */
+  ingredients: Ingredient[];
 }
 
 let recipe: Recipe | null = null;
@@ -72,6 +74,20 @@ function renderChecklist(): void {
   });
 }
 
+function renderStepIngredients(items: Ingredient[]): void {
+  const list = $('cook-step-ingredient-list');
+  list.replaceChildren(
+    ...items.map((item) => {
+      const row = el('li');
+      const amount = formatIngredientAmount(item);
+      if (amount) row.append(el('span', 'cook-amount', amount), ' ');
+      row.append(el('span', 'cook-name', item.note ? `${item.name} (${item.note})` : item.name));
+      return row;
+    }),
+  );
+  $('cook-step-ingredients').hidden = items.length === 0;
+}
+
 function render(): void {
   if (!recipe) return;
   const onChecklist = index < 0;
@@ -91,6 +107,7 @@ function render(): void {
     $('cook-progress').textContent = t('cook.progress', { n: index + 1, total: pages.length });
     $('cook-step-text').textContent = page ? page.step.text : t('cook.noSteps');
     $('cook-step-meta').textContent = page ? stepMeta(page.step) : '';
+    renderStepIngredients(page?.ingredients ?? []);
   }
   if (onChecklist) $('cook-title').hidden = false;
 
@@ -118,7 +135,9 @@ function go(delta: number): void {
 export function openCook(forRecipe: Recipe, sameRecipe: boolean): void {
   if (!sameRecipe) checked.clear();
   recipe = forRecipe;
-  pages = forRecipe.stepGroups.flatMap((group) => group.steps.map((step) => ({ group: group.name, step })));
+  pages = forRecipe.stepGroups.flatMap((group, gi) =>
+    group.steps.map((step, si) => ({ group: group.name, step, ingredients: stepIngredients(forRecipe, gi, si) })),
+  );
   const hasIngredients = forRecipe.ingredientGroups.some((g) => g.items.length > 0);
   index = sameRecipe && index < pages.length ? index : hasIngredients ? -1 : 0;
   $('btn-cook-ingredients').setAttribute('aria-expanded', 'false');

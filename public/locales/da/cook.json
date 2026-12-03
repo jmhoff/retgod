@@ -54,5 +54,9 @@
   "noSteps": {
     "text": "Opskriften har ingen trin endnu.",
     "context": "Shown in cook mode when there are no steps"
+  },
+  "stepIngredients": {
+    "text": "Til dette trin",
+    "context": "Heading over the ingredients a cook-mode step mentions (found by name in the step text)"
   }
 }

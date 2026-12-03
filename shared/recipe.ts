@@ -686,3 +686,66 @@ export function scaleSteps(recipe: Recipe): number[] {
   }
   return [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4];
 }
+
+// ─── Ingredients per step (cook mode) ─────────────────────────────────────────
+
+/**
+ * Endings a Danish (or English) noun can take in a step: "smør" → "smørret", "æg" → "æggene",
+ * "løg" → "løgene", "tomat" → "tomaterne", "egg" → "eggs". The last letter may be doubled first.
+ * A fixed list rather than any prefix, so "mel" finds "melet" but not "mellem".
+ */
+const STEP_ENDINGS = '(?:e|en|et|ene|er|erne|n|ne|t|r|rne|s|es)?';
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The words a step may use for an ingredient: the whole name, and its last word ("koldt smør" → "smør"). */
+function ingredientTerms(name: string): string[] {
+  const terms = new Set<string>();
+  for (const part of name.toLowerCase().split(/\s+(?:og|eller|and|or)\s+|\s*[,/]\s*/)) {
+    const words = part.trim().split(/\s+/).filter(Boolean);
+    if (!words.length) continue;
+    terms.add(words.join(' '));
+    const last = words[words.length - 1] ?? '';
+    if (words.length > 1 && last.length >= 3) terms.add(last);
+  }
+  return [...terms];
+}
+
+function mentions(text: string, term: string): boolean {
+  const last = term.slice(-1);
+  const pattern = `(?<!\\p{L})${escapeRegExp(term)}(?:${escapeRegExp(last)})?${STEP_ENDINGS}(?!\\p{L})`;
+  return new RegExp(pattern, 'iu').test(text);
+}
+
+/**
+ * The ingredients a step mentions, found by name in its text — a guess for cook mode, never stored.
+ * When the same word fits ingredients in several groups ("smør" in both the dough and the filling),
+ * the group named like the step's group wins.
+ */
+export function stepIngredients(recipe: Recipe, groupIndex: number, stepIndex: number): Ingredient[] {
+  const stepGroup = recipe.stepGroups[groupIndex];
+  const step = stepGroup?.steps[stepIndex];
+  if (!step) return [];
+  const sameGroup = stepGroup.name?.trim().toLowerCase() ?? null;
+  const byTerm = new Map<string, { item: Ingredient; order: number; preferred: boolean }[]>();
+  let order = 0;
+  recipe.ingredientGroups.forEach((group) => {
+    const preferred = sameGroup !== null && group.name?.trim().toLowerCase() === sameGroup;
+    for (const item of group.items) {
+      const position = order++;
+      // The longest term that fits decides which list the ingredient competes in.
+      const term = ingredientTerms(item.name)
+        .sort((a, b) => b.length - a.length)
+        .find((candidate) => mentions(step.text, candidate));
+      if (!term) continue;
+      const list = byTerm.get(term) ?? [];
+      list.push({ item, order: position, preferred });
+      byTerm.set(term, list);
+    }
+  });
+  const found: { item: Ingredient; order: number }[] = [];
+  for (const list of byTerm.values()) {
+    const preferred = list.filter((entry) => entry.preferred);
+    found.push(...(preferred.length ? preferred : list));
+  }
+  return found.sort((a, b) => a.order - b.order).map((entry) => entry.item);
+}
