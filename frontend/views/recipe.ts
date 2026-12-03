@@ -612,7 +612,7 @@ export function bindRecipe(): void {
   });
   $('btn-cook').addEventListener('click', () => {
     if (!current) return;
-    openCook(scaleRecipe(current.recipe, factor), cookedRecipeId === current.id);
+    openCook(scaleRecipe(current.recipe, factor), cookedRecipeId === current.id, current.id, current.version);
     cookedRecipeId = current.id;
   });
   bindAsk();

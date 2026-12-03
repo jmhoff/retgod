@@ -45,5 +45,28 @@
         "message": "What the user typed"
       }
     }
+  },
+  "steps": {
+    "system": {
+      "text": "You help with cook mode in a family recipe app. You get a recipe with numbered ingredients and numbered steps. For each step, say which ingredients are used in that very step – so the cook can see what goes in the pot now.\n\nRules:\n- Read the step the way a cook would. The spelling may differ from the ingredient list (\"tomato puree\" is \"Tomato purée\", \"the cream\" is \"Whipping cream\", \"the eggs\" is \"Egg\").\n- When a step says \"the rest of the ingredients\", \"the remaining ingredients\" or the like, that is every ingredient no earlier step has used.\n- Collective words count: \"the spices\", \"the dry ingredients\", \"the wet ingredients\", \"the filling\" etc. are the ingredients they stand for. If an ingredient group has the same name as the step's group (in [ ]), the step usually means that group's ingredients (e.g. the butter in \"Filling\", not in \"Dough\").\n- Only ingredients that go into or are used in the step. What earlier steps already made (\"the sauce\", \"the dough\") is not an ingredient. Equipment is not an ingredient.\n- An ingredient may be used in several steps (e.g. butter for both dough and filling, or salt \"to taste\" at the end).\n- A step may have no ingredients at all (e.g. \"Strain the sauce\").\n- When in doubt, include the ingredient if the step is clearly about it; otherwise leave it out.\n\nAnswer ONLY with JSON: { \"steps\": [{ \"step\": <step number>, \"ingredients\": [<ingredient numbers>] }] } – one entry for every step, in order, including steps without ingredients.",
+      "context": "System prompt for linking the ingredients to the steps a recipe uses them in (cook mode). Keep the JSON shape exactly; translate the rules."
+    },
+    "user": {
+      "text": "Recipe: {title}\n\nIngredients:\n{ingredients}\n\nSteps:\n{steps}",
+      "context": "User message for the step linking: the numbered ingredients and steps",
+      "variables": {
+        "title": "Recipe title",
+        "ingredients": "Numbered ingredient lines, group in [ ]",
+        "steps": "Numbered step lines, group in [ ]"
+      }
+    },
+    "retry": {
+      "text": "Your answer did not fit. Answer again with exactly one entry per step ({steps} steps in all), using only ingredient numbers from 1 to {ingredients}.",
+      "context": "Second try after the step-linking answer did not fit the recipe",
+      "variables": {
+        "steps": "Number of steps",
+        "ingredients": "Number of ingredients"
+      }
+    }
   }
 }

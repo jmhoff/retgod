@@ -14,9 +14,11 @@
 //   GET    /api/recipes/:id/versions[/:n]            history / one version
 //   POST   /api/recipes/:id/restore {version, base_version}
 //   POST   /api/recipes/:id/ask {message, base_version}             edit proposal or answer
-import type { Recipe } from '../../shared/recipe.ts';
+//   GET    /api/recipes/:id/step-ingredients         cook mode: ingredients per step (AI, once per version)
+import { countSteps, flatIngredients, normaliseStepLinks, type Recipe, type StepLinks } from '../../shared/recipe.ts';
 import { cleanEmailText, textFromHtml } from '../import/clean.ts';
 import { fetchPage, normaliseRecipeUrl } from '../import/fetch.ts';
+import { linkStepIngredients } from '../import/steps.ts';
 import { promptRecipe, structureRecipe, type ImportImage } from '../import/structure.ts';
 import { ApiError, json, readJson, type AuthedCtx } from '../lib/http.ts';
 import { listCollections, requireRole } from '../services/collections.ts';
@@ -365,4 +367,41 @@ export async function askRecipe(ctx: AuthedCtx, recipeId: string): Promise<Respo
     locale: await collectionLanguage(ctx.env.DB, row.collection_id),
   });
   return json({ ...result, base_version: row.current_version });
+}
+
+// ─── Cook mode: ingredients per step ─────────────────────────────────────────
+
+/**
+ * Which ingredients each step of the newest version uses. Linked by the AI the first time it
+ * is asked for and saved beside the version, so each version costs one AI call at most.
+ * `steps: null` means "not linked": the app then guesses from the step text.
+ */
+export async function getStepIngredients(ctx: AuthedCtx, recipeId: string): Promise<Response> {
+  const { env } = ctx;
+  const { row } = await loadRecipe(env.DB, recipeId, ctx.user.id);
+  const version = row.current_version;
+  const stored = await env.DB.prepare('SELECT step_ingredients FROM recipe_versions WHERE recipe_id = ? AND version = ?')
+    .bind(row.id, version)
+    .first<{ step_ingredients: string | null }>();
+  const recipe = await readVersion(env.DB, row.id, version);
+  const stepCount = countSteps(recipe);
+  const ingredientCount = flatIngredients(recipe).length;
+  const answer = (steps: StepLinks | null) => json({ version, steps });
+
+  if (stored?.step_ingredients) {
+    const links = normaliseStepLinks(JSON.parse(stored.step_ingredients) as unknown, stepCount, ingredientCount);
+    if (links) return answer(links);
+  }
+  // Nothing to link: no need to ask anyone.
+  if (stepCount === 0 || ingredientCount === 0) return answer(Array.from({ length: stepCount }, () => []));
+  // Over the limit, the guess will do; the next visit tries again.
+  if (!(await checkRateLimit(env.SESSIONS, `ai_steps:${ctx.user.id}`, 60, 3600))) return answer(null);
+
+  const links = await linkStepIngredients(env, recipe, await collectionLanguage(env.DB, row.collection_id));
+  if (links) {
+    await env.DB.prepare('UPDATE recipe_versions SET step_ingredients = ? WHERE recipe_id = ? AND version = ?')
+      .bind(JSON.stringify(links), row.id, version)
+      .run();
+  }
+  return answer(links);
 }

@@ -1,5 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { diffLines, emptyRecipe, parseIngredientLine, parseRecipeText, recipeToText, stepIngredients, validateRecipe, type Ingredient, type Recipe, type Step, type TextLabels } from '../shared/recipe.ts';
+import {
+  diffLines,
+  emptyRecipe,
+  flatIngredients,
+  guessStepIngredients,
+  normaliseStepLinks,
+  parseIngredientLine,
+  parseRecipeText,
+  recipeToText,
+  validateRecipe,
+  type Ingredient,
+  type Recipe,
+  type Step,
+  type TextLabels,
+} from '../shared/recipe.ts';
+import { readStepAnswer, stepPrompt } from '../src/import/steps.ts';
 import { esc, renderRecipeBody, type RenderLabels } from '../shared/render.ts';
 import { cleanEmailText, mainText, recipeFromJsonLd } from '../src/import/clean.ts';
 import { normaliseRecipeUrl } from '../src/import/fetch.ts';
@@ -251,23 +266,38 @@ describe('ingredients per step (cook mode)', () => {
     stepGroups,
   });
   const step = (text: string): Step => ({ text, method: null, temperature: null, duration: null, doneWhen: null });
-  const names = (r: Recipe, gi: number, si: number) => stepIngredients(r, gi, si).map((i) => i.name);
+  const names = (r: Recipe) => guessStepIngredients(r).map((list) => list.map((i) => flatIngredients(r)[i]!.name));
 
-  it('finds ingredients by their last word and in Danish inflected forms', () => {
-    const r = brownies();
-    expect(names(r, 0, 0)).toEqual(['mørk chokolade']);
-    expect(names(r, 0, 1)).toEqual([]);
-    const r2 = recipeWith(
+  it('guesses by the last word and Danish inflected forms', () => {
+    expect(names(brownies())).toEqual([['mørk chokolade'], []]);
+    const r = recipeWith(
       [{ name: null, items: [item('hvedemel'), item('mel'), item('koldt smør'), item('æg'), item('løg'), item('tomater')] }],
       [{ name: null, steps: [step('Pisk æggene med smørret. Vend melet i.'), step('Steg løgene, og kom tomaterne i mellem tiden.')] }],
     );
-    expect(names(r2, 0, 0)).toEqual(['mel', 'koldt smør', 'æg']);
-    expect(names(r2, 0, 1)).toEqual(['løg', 'tomater']);
+    expect(names(r)).toEqual([['mel', 'koldt smør', 'æg'], ['løg', 'tomater']]);
   });
 
   it('does not match inside other words', () => {
     const r = recipeWith([{ name: null, items: [item('mel'), item('is')] }], [{ name: null, steps: [step('Lad det stå imellem to plader, og server.')] }]);
-    expect(names(r, 0, 0)).toEqual([]);
+    expect(names(r)).toEqual([[]]);
+  });
+
+  it('ignores accents and reads "resten af ingredienserne" (the whisky sauce)', () => {
+    const r = recipeWith(
+      [{ name: null, items: ['Smør', 'Tomatpuré', 'Piskefløde', 'Sukker', 'Peber', 'Salt', 'Rosmarin', 'Whisky'].map((n) => item(n)) }],
+      [
+        {
+          name: null,
+          steps: [
+            step('Smør og tomatpure koges sammen.'),
+            step('Resten af ingredienser tilsættes herefter.'),
+            step('Saucen småkoger i 2-3 minutter.'),
+            step('Saucen sigtes og er klar til servering.'),
+          ],
+        },
+      ],
+    );
+    expect(guessStepIngredients(r)).toEqual([[0, 1], [2, 3, 4, 5, 6, 7], [], []]);
   });
 
   it('prefers the ingredient group named like the step group', () => {
@@ -282,8 +312,25 @@ describe('ingredients per step (cook mode)', () => {
         { name: null, steps: [step('Smør formen.')] },
       ],
     );
-    expect(stepIngredients(r, 0, 0).map((i) => i.amount)).toEqual([200, 300]);
-    expect(stepIngredients(r, 1, 0).map((i) => i.amount)).toEqual([50, 10]);
-    expect(stepIngredients(r, 2, 0).map((i) => i.amount)).toEqual([200, 50]);
+    expect(guessStepIngredients(r)).toEqual([[0, 1], [2, 3], [0, 2]]);
+  });
+
+  it('only accepts links that fit the recipe', () => {
+    expect(normaliseStepLinks([[2, 0, 2], []], 2, 3)).toEqual([[0, 2], []]);
+    expect(normaliseStepLinks([[0]], 2, 3)).toBeNull(); // a step missing
+    expect(normaliseStepLinks([[3], []], 2, 3)).toBeNull(); // no such ingredient
+    expect(normaliseStepLinks([[0.5], []], 2, 3)).toBeNull();
+    expect(normaliseStepLinks('[[0]]', 1, 3)).toBeNull();
+  });
+
+  it('reads the AI answer (1-based) and numbers the prompt the same way', () => {
+    const r = brownies();
+    expect(readStepAnswer({ steps: [{ step: 1, ingredients: [1, 2] }, { step: 2, ingredients: [] }] }, r)).toEqual([[0, 1], []]);
+    expect(readStepAnswer({ steps: [{ step: 1, ingredients: [4] }, { step: 2, ingredients: [] }] }, r)).toBeNull();
+    expect(readStepAnswer({ steps: [{ step: 1, ingredients: [1] }] }, r)).toBeNull();
+    const prompt = stepPrompt(r, 'da');
+    expect(prompt).toContain('1. mørk chokolade (fx Guanaja 70 %)');
+    expect(prompt).toContain('3. efter behov flormelis');
+    expect(prompt).toContain('2. Bag kagen.');
   });
 });

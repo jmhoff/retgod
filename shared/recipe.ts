@@ -688,6 +688,41 @@ export function scaleSteps(recipe: Recipe): number[] {
 }
 
 // ─── Ingredients per step (cook mode) ─────────────────────────────────────────
+//
+// Which ingredients each step uses. Not part of the recipe: the AI links them once per version
+// (src/import/steps.ts, stored beside the version) and guessStepIngredients() stands in until
+// then. Both use the same shape: one list per step, in reading order across step groups, of
+// indexes into flatIngredients().
+
+export type StepLinks = number[][];
+
+/** All ingredients in reading order across groups: the numbering StepLinks uses. */
+export function flatIngredients(recipe: Recipe): Ingredient[] {
+  return recipe.ingredientGroups.flatMap((group) => group.items);
+}
+
+export function countSteps(recipe: Recipe): number {
+  return recipe.stepGroups.reduce((n, group) => n + group.steps.length, 0);
+}
+
+/**
+ * Checks links from the AI or the database against the recipe: one list per step, each index
+ * a real ingredient, no repeats, sorted. Anything else is null (the guess is used instead).
+ */
+export function normaliseStepLinks(value: unknown, stepCount: number, ingredientCount: number): StepLinks | null {
+  if (!Array.isArray(value) || value.length !== stepCount) return null;
+  const links: StepLinks = [];
+  for (const step of value) {
+    if (!Array.isArray(step)) return null;
+    const indexes = new Set<number>();
+    for (const n of step) {
+      if (typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n >= ingredientCount) return null;
+      indexes.add(n);
+    }
+    links.push([...indexes].sort((a, b) => a - b));
+  }
+  return links;
+}
 
 /**
  * Endings a Danish (or English) noun can take in a step: "smør" → "smørret", "æg" → "æggene",
@@ -696,11 +731,15 @@ export function scaleSteps(recipe: Recipe): number[] {
  */
 const STEP_ENDINGS = '(?:e|en|et|ene|er|erne|n|ne|t|r|rne|s|es)?';
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** "Tomatpuré" and "tomatpure" are the same word to a cook. Æ and ø have no accent to drop. */
+const fold = (s: string) => s.normalize('NFD').replace(/[̀-̂̈]/g, '').normalize('NFC').toLowerCase();
+/** A step that says "the rest of the ingredients" uses everything no earlier step has used. */
+const REST = /(?<!\p{L})(?:resten|resterende|øvrige|the rest|remaining)(?!\p{L})/iu;
 
 /** The words a step may use for an ingredient: the whole name, and its last word ("koldt smør" → "smør"). */
 function ingredientTerms(name: string): string[] {
   const terms = new Set<string>();
-  for (const part of name.toLowerCase().split(/\s+(?:og|eller|and|or)\s+|\s*[,/]\s*/)) {
+  for (const part of fold(name).split(/\s+(?:og|eller|and|or)\s+|\s*[,/]\s*/)) {
     const words = part.trim().split(/\s+/).filter(Boolean);
     if (!words.length) continue;
     terms.add(words.join(' '));
@@ -713,39 +752,56 @@ function ingredientTerms(name: string): string[] {
 function mentions(text: string, term: string): boolean {
   const last = term.slice(-1);
   const pattern = `(?<!\\p{L})${escapeRegExp(term)}(?:${escapeRegExp(last)})?${STEP_ENDINGS}(?!\\p{L})`;
-  return new RegExp(pattern, 'iu').test(text);
+  return new RegExp(pattern, 'u').test(text);
 }
 
-/**
- * The ingredients a step mentions, found by name in its text — a guess for cook mode, never stored.
- * When the same word fits ingredients in several groups ("smør" in both the dough and the filling),
- * the group named like the step's group wins.
- */
-export function stepIngredients(recipe: Recipe, groupIndex: number, stepIndex: number): Ingredient[] {
-  const stepGroup = recipe.stepGroups[groupIndex];
-  const step = stepGroup?.steps[stepIndex];
-  if (!step) return [];
-  const sameGroup = stepGroup.name?.trim().toLowerCase() ?? null;
-  const byTerm = new Map<string, { item: Ingredient; order: number; preferred: boolean }[]>();
-  let order = 0;
-  recipe.ingredientGroups.forEach((group) => {
+/** The ingredients one step names, as indexes into flatIngredients(). */
+function namedIn(recipe: Recipe, groupName: string | null, text: string): number[] {
+  const folded = fold(text);
+  const sameGroup = groupName?.trim().toLowerCase() ?? null;
+  const byTerm = new Map<string, { index: number; preferred: boolean }[]>();
+  let index = 0;
+  for (const group of recipe.ingredientGroups) {
     const preferred = sameGroup !== null && group.name?.trim().toLowerCase() === sameGroup;
     for (const item of group.items) {
-      const position = order++;
+      const position = index++;
       // The longest term that fits decides which list the ingredient competes in.
       const term = ingredientTerms(item.name)
         .sort((a, b) => b.length - a.length)
-        .find((candidate) => mentions(step.text, candidate));
+        .find((candidate) => mentions(folded, candidate));
       if (!term) continue;
       const list = byTerm.get(term) ?? [];
-      list.push({ item, order: position, preferred });
+      list.push({ index: position, preferred });
       byTerm.set(term, list);
     }
-  });
-  const found: { item: Ingredient; order: number }[] = [];
+  }
+  const found: number[] = [];
   for (const list of byTerm.values()) {
     const preferred = list.filter((entry) => entry.preferred);
-    found.push(...(preferred.length ? preferred : list));
+    found.push(...(preferred.length ? preferred : list).map((entry) => entry.index));
   }
-  return found.sort((a, b) => a.order - b.order).map((entry) => entry.item);
+  return found.sort((a, b) => a - b);
+}
+
+/**
+ * A guess at the ingredients of every step, from their names in the step text. When the same
+ * word fits ingredients in several groups ("smør" in both the dough and the filling), the group
+ * named like the step's group wins. "Resten af ingredienserne" takes all not used before.
+ */
+export function guessStepIngredients(recipe: Recipe): StepLinks {
+  const total = flatIngredients(recipe).length;
+  const used = new Set<number>();
+  const links: StepLinks = [];
+  for (const group of recipe.stepGroups) {
+    for (const step of group.steps) {
+      const found = new Set(namedIn(recipe, group.name, step.text));
+      if (REST.test(step.text)) {
+        for (let i = 0; i < total; i++) if (!used.has(i)) found.add(i);
+      }
+      const list = [...found].sort((a, b) => a - b);
+      list.forEach((i) => used.add(i));
+      links.push(list);
+    }
+  }
+  return links;
 }

@@ -245,6 +245,36 @@ describe('import and the prompt field (AI faked)', () => {
     expect((await owner.call('POST', `/api/recipes/${id}/ask`, { message: 'x', base_version: 1 })).status).toBe(409);
   });
 
+  it('links ingredients to steps once per version, and falls back quietly', async () => {
+    const { owner, member, collectionId } = await family();
+    const id = await create(owner, collectionId);
+    // A bad answer is retried once; a second bad one leaves the guess to the app and saves nothing.
+    const calls: AiCall[] = [];
+    app.env.AI = fakeAi({ candidates: [{ content: { parts: [{ text: '{"steps":[{"step":1,"ingredients":[9]}]}' }] } }] }, calls);
+    expect((await owner.call('GET', `/api/recipes/${id}/step-ingredients`)).data).toEqual({ version: 1, steps: null });
+    expect(calls).toHaveLength(2);
+    expect(JSON.stringify(calls[1]!.input)).toContain('1 til 3');
+
+    const good = { steps: [{ step: 1, ingredients: [1, 2] }, { step: 2, ingredients: [] }] };
+    app.env.AI = fakeAi({ candidates: [{ content: { parts: [{ text: JSON.stringify(good) }] } }] }, calls);
+    expect((await member.call('GET', `/api/recipes/${id}/step-ingredients`)).data).toEqual({ version: 1, steps: [[0, 1], []] });
+    expect(calls).toHaveLength(3);
+    expect(calls[2]!.options?.tags).toEqual(['recipe-steps']);
+    // Saved: asked again, no AI call.
+    expect((await owner.call('GET', `/api/recipes/${id}/step-ingredients`)).data).toEqual({ version: 1, steps: [[0, 1], []] });
+    expect(calls).toHaveLength(3);
+
+    // A new version is linked afresh; without AI the answer is null (the app guesses).
+    await owner.call('PUT', `/api/recipes/${id}`, { recipe: { ...brownies(), title: 'Brownies' }, base_version: 1, kind: 'manual' });
+    app.env.AI = undefined;
+    expect((await owner.call('GET', `/api/recipes/${id}/step-ingredients`)).data).toEqual({ version: 2, steps: null });
+
+    // Non-members cannot probe it: a recipe in a collection the member is not in.
+    const other = (await owner.call('POST', '/api/collections', { name: 'Andet' })).data!.id as string;
+    const hidden = await create(owner, other);
+    expect((await member.call('GET', `/api/recipes/${hidden}/step-ingredients`)).status).toBe(404);
+  });
+
   it('says so when AI is not set up', async () => {
     const { owner, collectionId } = await family();
     app.env.AI = undefined;

@@ -1,0 +1,210 @@
+{
+  "recipe": {
+    "title": "Kanelsnegle",
+    "description": null,
+    "yield": [],
+    "times": {
+      "active": null,
+      "waiting": [],
+      "note": null
+    },
+    "equipment": [],
+    "notes": [],
+    "tips": [],
+    "about": null,
+    "gaps": [],
+    "source": {
+      "kind": null,
+      "label": null,
+      "url": null
+    },
+    "ingredientGroups": [
+      {
+        "name": "Dej",
+        "items": [
+          {
+            "amount": 50,
+            "amountMax": null,
+            "unit": "g",
+            "name": "gær",
+            "text": null,
+            "note": null
+          },
+          {
+            "amount": 5,
+            "amountMax": null,
+            "unit": "dl",
+            "name": "mælk",
+            "text": null,
+            "note": null
+          },
+          {
+            "amount": 100,
+            "amountMax": null,
+            "unit": "g",
+            "name": "smør",
+            "text": null,
+            "note": null
+          },
+          {
+            "amount": 1,
+            "amountMax": null,
+            "unit": null,
+            "name": "æg",
+            "text": null,
+            "note": null
+          },
+          {
+            "amount": 900,
+            "amountMax": null,
+            "unit": "g",
+            "name": "hvedemel",
+            "text": null,
+            "note": null
+          },
+          {
+            "amount": 1,
+            "amountMax": null,
+            "unit": "tsk.",
+            "name": "salt",
+            "text": null,
+            "note": null
+          },
+          {
+            "amount": 2,
+            "amountMax": null,
+            "unit": "spsk.",
+            "name": "sukker",
+            "text": null,
+            "note": null
+          }
+        ]
+      },
+      {
+        "name": "Fyld",
+        "items": [
+          {
+            "amount": 150,
+            "amountMax": null,
+            "unit": "g",
+            "name": "blødt smør",
+            "text": null,
+            "note": null
+          },
+          {
+            "amount": 150,
+            "amountMax": null,
+            "unit": "g",
+            "name": "brun farin",
+            "text": null,
+            "note": null
+          },
+          {
+            "amount": 2,
+            "amountMax": null,
+            "unit": "spsk.",
+            "name": "kanel",
+            "text": null,
+            "note": null
+          }
+        ]
+      },
+      {
+        "name": null,
+        "items": [
+          {
+            "amount": 1,
+            "amountMax": null,
+            "unit": null,
+            "name": "æg",
+            "text": null,
+            "note": "til pensling"
+          }
+        ]
+      }
+    ],
+    "stepGroups": [
+      {
+        "name": "Dej",
+        "steps": [
+          {
+            "text": "Lun mælken og smelt smørret i den. Opløs gæren i det lune.",
+            "method": null,
+            "temperature": null,
+            "duration": null,
+            "doneWhen": null
+          },
+          {
+            "text": "Bland det tørre i en skål, og hæld det våde i sammen med ægget.",
+            "method": null,
+            "temperature": null,
+            "duration": null,
+            "doneWhen": null
+          },
+          {
+            "text": "Ælt dejen godt og lad den hæve 1 time.",
+            "method": null,
+            "temperature": null,
+            "duration": null,
+            "doneWhen": null
+          }
+        ]
+      },
+      {
+        "name": "Fyld",
+        "steps": [
+          {
+            "text": "Rør fyldet sammen.",
+            "method": null,
+            "temperature": null,
+            "duration": null,
+            "doneWhen": null
+          },
+          {
+            "text": "Rul dejen ud, smør fyldet på og rul sammen. Skær i skiver.",
+            "method": null,
+            "temperature": null,
+            "duration": null,
+            "doneWhen": null
+          }
+        ]
+      },
+      {
+        "name": null,
+        "steps": [
+          {
+            "text": "Pensl sneglene og bag dem ved 200 grader i 12 minutter.",
+            "method": null,
+            "temperature": null,
+            "duration": null,
+            "doneWhen": null
+          }
+        ]
+      }
+    ]
+  },
+  "expected": [
+    [
+      1,
+      2,
+      3
+    ],
+    [
+      4,
+      5,
+      6,
+      7
+    ],
+    [],
+    [
+      8,
+      9,
+      10
+    ],
+    [],
+    [
+      11
+    ]
+  ],
+  "note": "expected: ingredient numbers (1-based) per step, what a cook would say"
+}

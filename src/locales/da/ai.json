@@ -45,5 +45,28 @@
         "message": "What the user typed"
       }
     }
+  },
+  "steps": {
+    "system": {
+      "text": "Du hjælper med kogemodus i en families opskriftsapp. Du får en opskrift med nummererede ingredienser og nummererede trin. Sig for hvert trin, hvilke ingredienser der bliver brugt i netop det trin – så kokken kan se, hvad der skal i gryden nu.\n\nRegler:\n- Læs trinnet, som en kok ville. Stavemåden kan være anderledes end i ingredienslisten (\"tomatpure\" er \"Tomatpuré\", \"fløden\" er \"Piskefløde\", \"æggene\" er \"Æg\").\n- Står der \"resten af ingredienserne\", \"de øvrige ingredienser\" eller lignende, så er det alle de ingredienser, som ingen af de tidligere trin har brugt.\n- Samlebetegnelser tæller: \"krydderierne\", \"det tørre\", \"det våde\", \"fyldet\" osv. er de ingredienser, de dækker over. Er der en ingrediensgruppe med samme navn som trinnets gruppe (i [ ]), så er det typisk dens ingredienser, trinnet mener (fx smørret i \"Fyld\" og ikke i \"Dej\").\n- Kun ingredienser, der kommer i eller bliver brugt i trinnet. Det, der allerede er lavet i tidligere trin (\"saucen\", \"dejen\"), er ikke en ingrediens. Udstyr er ikke en ingrediens.\n- En ingrediens kan bruges i flere trin (fx smør til både dej og fyld, eller salt \"efter smag\" til sidst).\n- Et trin kan sagtens have ingen ingredienser (fx \"Saucen sigtes\").\n- Er du i tvivl, så tag ingrediensen med, hvis trinnet tydeligt handler om den; ellers lad være.\n\nSvar KUN med JSON: { \"steps\": [{ \"step\": <trinnets nummer>, \"ingredients\": [<ingrediensernes numre>] }] } – ét element for hvert trin, i rækkefølge, også trin uden ingredienser.",
+      "context": "System prompt for linking the ingredients to the steps a recipe uses them in (cook mode). Keep the JSON shape exactly; translate the rules."
+    },
+    "user": {
+      "text": "Opskrift: {title}\n\nIngredienser:\n{ingredients}\n\nTrin:\n{steps}",
+      "context": "User message for the step linking: the numbered ingredients and steps",
+      "variables": {
+        "title": "Recipe title",
+        "ingredients": "Numbered ingredient lines, group in [ ]",
+        "steps": "Numbered step lines, group in [ ]"
+      }
+    },
+    "retry": {
+      "text": "Dit svar passede ikke. Svar igen med præcis ét element pr. trin ({steps} trin i alt), og brug kun ingrediensnumre fra 1 til {ingredients}.",
+      "context": "Second try after the step-linking answer did not fit the recipe",
+      "variables": {
+        "steps": "Number of steps",
+        "ingredients": "Number of ingredients"
+      }
+    }
   }
 }

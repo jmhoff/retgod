@@ -1,0 +1,165 @@
+{
+  "recipe": {
+    "title": "Chili sin carne",
+    "description": null,
+    "yield": [],
+    "times": {
+      "active": null,
+      "waiting": [],
+      "note": null
+    },
+    "equipment": [],
+    "notes": [],
+    "tips": [],
+    "about": null,
+    "gaps": [],
+    "source": {
+      "kind": null,
+      "label": null,
+      "url": null
+    },
+    "ingredientGroups": [
+      {
+        "name": null,
+        "items": [
+          {
+            "amount": 1,
+            "amountMax": null,
+            "unit": null,
+            "name": "løg",
+            "text": null,
+            "note": null
+          },
+          {
+            "amount": 2,
+            "amountMax": null,
+            "unit": "fed",
+            "name": "hvidløg",
+            "text": null,
+            "note": null
+          },
+          {
+            "amount": 2,
+            "amountMax": null,
+            "unit": "spsk.",
+            "name": "olivenolie",
+            "text": null,
+            "note": null
+          },
+          {
+            "amount": 1,
+            "amountMax": null,
+            "unit": "tsk.",
+            "name": "spidskommen",
+            "text": null,
+            "note": null
+          },
+          {
+            "amount": 1,
+            "amountMax": null,
+            "unit": "tsk.",
+            "name": "røget paprika",
+            "text": null,
+            "note": null
+          },
+          {
+            "amount": 1,
+            "amountMax": null,
+            "unit": null,
+            "name": "chili",
+            "text": null,
+            "note": "frisk"
+          },
+          {
+            "amount": 2,
+            "amountMax": null,
+            "unit": "dåser",
+            "name": "hakkede tomater",
+            "text": null,
+            "note": null
+          },
+          {
+            "amount": 1,
+            "amountMax": null,
+            "unit": "dåse",
+            "name": "kidneybønner",
+            "text": null,
+            "note": null
+          },
+          {
+            "amount": null,
+            "amountMax": null,
+            "unit": null,
+            "name": "salt og peber",
+            "text": "efter smag",
+            "note": null
+          },
+          {
+            "amount": null,
+            "amountMax": null,
+            "unit": null,
+            "name": "koriander",
+            "text": "til servering",
+            "note": null
+          }
+        ]
+      }
+    ],
+    "stepGroups": [
+      {
+        "name": null,
+        "steps": [
+          {
+            "text": "Hak løg og hvidløg fint og svits dem i olien.",
+            "method": null,
+            "temperature": null,
+            "duration": null,
+            "doneWhen": null
+          },
+          {
+            "text": "Tilsæt krydderierne og rist dem et minut.",
+            "method": null,
+            "temperature": null,
+            "duration": null,
+            "doneWhen": null
+          },
+          {
+            "text": "Kom tomaterne og de skyllede bønner i og lad det simre 30 minutter.",
+            "method": null,
+            "temperature": null,
+            "duration": null,
+            "doneWhen": null
+          },
+          {
+            "text": "Smag til og drys med frisk koriander.",
+            "method": null,
+            "temperature": null,
+            "duration": null,
+            "doneWhen": null
+          }
+        ]
+      }
+    ]
+  },
+  "expected": [
+    [
+      1,
+      2,
+      3
+    ],
+    [
+      4,
+      5,
+      6
+    ],
+    [
+      7,
+      8
+    ],
+    [
+      9,
+      10
+    ]
+  ],
+  "note": "expected: ingredient numbers (1-based) per step, what a cook would say"
+}

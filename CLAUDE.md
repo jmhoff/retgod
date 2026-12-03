@@ -19,6 +19,10 @@ when a decision changes.
   structuring with Gemini (validate, retry once). Import from photos (`POST …/import-photo`, up to 4
   pictures): Gemini transcribes word for word, then structures; the pictures wait in R2 `pending/<id>/`
   (owner + collection in KV `upload:<id>`, 1 day) and move to `sources/<recipe id>/<n>` on save. `src/routes/share.ts` — `/d/<token>` pages.
+- Cook mode shows the ingredients each step uses: `src/import/steps.ts` asks Gemini once per version
+  (numbers only, never recipe text) and stores them in `recipe_versions.step_ingredients`
+  (`GET /api/recipes/:id/step-ingredients`); until then, or without AI, `guessStepIngredients()`
+  (`shared/recipe.ts`) guesses from the step text. Test cases in `test/testset/steps/`.
 - `frontend/app.ts` (entry, routing `/`, `/ny`, `/opskrift/<id>`) + `frontend/views/*` → `public/app.js`
   (built by `build.mjs`, **gitignored**; never edit it).
 - `public/` — app shell (`index.html`, `app.css`). `public/fonts/` is copied from npm at build (gitignored).

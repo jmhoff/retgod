@@ -19,6 +19,7 @@ import {
 } from './routes/collections.ts';
 import {
   askRecipe,
+  getStepIngredients,
   deleteRecipeRoute,
   getCollectionRecipes,
   getCollectionTags,
@@ -75,6 +76,7 @@ const routes: Route[] = [
   { method: 'GET', pattern: new RegExp(`^/api/recipes/${ID}/versions/(\\d{1,6})$`), handler: getVersion, auth: true },
   { method: 'POST', pattern: new RegExp(`^/api/recipes/${ID}/restore$`), handler: restoreVersion, auth: true },
   { method: 'POST', pattern: new RegExp(`^/api/recipes/${ID}/ask$`), handler: askRecipe, auth: true },
+  { method: 'GET', pattern: new RegExp(`^/api/recipes/${ID}/step-ingredients$`), handler: getStepIngredients, auth: true },
   { method: 'POST', pattern: new RegExp(`^/api/recipes/${ID}/photos$`), handler: postPhoto, auth: true },
   { method: 'PUT', pattern: new RegExp(`^/api/recipes/${ID}/primary-photo$`), handler: putPrimaryPhoto, auth: true },
   { method: 'POST', pattern: new RegExp(`^/api/recipes/${ID}/share$`), handler: postShare, auth: true },

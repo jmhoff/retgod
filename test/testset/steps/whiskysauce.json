@@ -1,0 +1,154 @@
+{
+  "recipe": {
+    "title": "Whiskysauce",
+    "description": null,
+    "yield": [
+      {
+        "amount": 4,
+        "unit": "pers."
+      }
+    ],
+    "times": {
+      "active": null,
+      "waiting": [],
+      "note": null
+    },
+    "equipment": [
+      "sigte"
+    ],
+    "notes": [
+      "Aldrig ALDRIG tørret rosmarin.\nEn stor dusk frisk og så fisk den op af saucen når smagen er korrekt"
+    ],
+    "tips": [],
+    "about": null,
+    "gaps": [],
+    "source": {
+      "kind": null,
+      "label": null,
+      "url": null
+    },
+    "ingredientGroups": [
+      {
+        "name": null,
+        "items": [
+          {
+            "amount": 100,
+            "amountMax": null,
+            "unit": "gram",
+            "name": "Smør",
+            "text": null,
+            "note": null
+          },
+          {
+            "amount": 70,
+            "amountMax": null,
+            "unit": "gram",
+            "name": "Tomatpuré",
+            "text": null,
+            "note": "koncentreret"
+          },
+          {
+            "amount": 2.5,
+            "amountMax": null,
+            "unit": "dl.",
+            "name": "Piskefløde",
+            "text": null,
+            "note": null
+          },
+          {
+            "amount": 0.5,
+            "amountMax": null,
+            "unit": "tsk.",
+            "name": "Sukker",
+            "text": null,
+            "note": null
+          },
+          {
+            "amount": null,
+            "amountMax": null,
+            "unit": null,
+            "name": "Peber",
+            "text": "Peber",
+            "note": null
+          },
+          {
+            "amount": 1,
+            "amountMax": null,
+            "unit": "tsk.",
+            "name": "Salt",
+            "text": null,
+            "note": null
+          },
+          {
+            "amount": 1,
+            "amountMax": null,
+            "unit": "dusk",
+            "name": "Rosmarin",
+            "text": null,
+            "note": "frisk"
+          },
+          {
+            "amount": 5,
+            "amountMax": null,
+            "unit": "spsk.",
+            "name": "Whisky",
+            "text": null,
+            "note": null
+          }
+        ]
+      }
+    ],
+    "stepGroups": [
+      {
+        "name": null,
+        "steps": [
+          {
+            "text": "Smør og tomatpure koges sammen.",
+            "method": null,
+            "temperature": null,
+            "duration": null,
+            "doneWhen": null
+          },
+          {
+            "text": "Resten af ingredienser tilsættes herefter.",
+            "method": null,
+            "temperature": null,
+            "duration": null,
+            "doneWhen": null
+          },
+          {
+            "text": "Saucen småkoger i 2-3 minutter.",
+            "method": null,
+            "temperature": null,
+            "duration": null,
+            "doneWhen": null
+          },
+          {
+            "text": "Saucen sigtes og er klar til servering.",
+            "method": null,
+            "temperature": null,
+            "duration": null,
+            "doneWhen": null
+          }
+        ]
+      }
+    ]
+  },
+  "expected": [
+    [
+      1,
+      2
+    ],
+    [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    [],
+    []
+  ],
+  "note": "expected: ingredient numbers (1-based) per step, what a cook would say"
+}

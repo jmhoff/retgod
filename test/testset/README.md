@@ -17,3 +17,10 @@ npm run testset
 Each result is written to `results/<name>.json` (the structured recipe, tags, suggestions and
 the schema check). Commit the results: the diff after a prompt or model change shows whether
 the import got better or worse. The run fails if a result does not pass the schema.
+
+## Ingredients per step (cook mode)
+
+`steps/<name>.json` holds a recipe and the ingredients a cook would say each step uses
+(`expected`, ingredient numbers from 1). `npm run testset` runs them through the real AI as
+well and writes `results/steps-<name>.json` with how many steps matched. Add a recipe here
+when cook mode gets one wrong.

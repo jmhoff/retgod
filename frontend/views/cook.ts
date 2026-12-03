@@ -1,13 +1,27 @@
 // Cook mode (plan, step 9): the ingredients as a checklist, then one step at a time in big
-// text, and the screen kept on with the Screen Wake Lock API while it is open.
-import { formatDuration, formatIngredientAmount, formatNumber, stepIngredients, type Ingredient, type Recipe, type Step } from '../../shared/recipe.ts';
+// text, and the screen kept on with the Screen Wake Lock API while it is open. Each step lists
+// the ingredients it uses: linked by the AI once per version (GET …/step-ingredients), guessed
+// from the step text until that answer is here (or if the AI is not available).
+import {
+  countSteps,
+  flatIngredients,
+  formatDuration,
+  formatIngredientAmount,
+  formatNumber,
+  guessStepIngredients,
+  normaliseStepLinks,
+  type Ingredient,
+  type Recipe,
+  type Step,
+  type StepLinks,
+} from '../../shared/recipe.ts';
+import { api } from '../api.ts';
 import { renderLabels } from '../labels.ts';
 import { $, el, openDialog, t } from '../ui.ts';
 
 interface Page {
   group: string | null;
   step: Step;
-  /** The ingredients the step mentions (a guess from the text; see stepIngredients()). */
   ingredients: Ingredient[];
 }
 
@@ -17,6 +31,49 @@ let pages: Page[] = [];
 let index = -1;
 const checked = new Set<string>();
 let wakeLock: WakeLockSentinel | null = null;
+/** "<recipe id>:<version>" of the recipe in cook mode. */
+let cookKey: string | null = null;
+/** The AI's links per recipe version, kept for the session so reopening is instant. */
+const linked = new Map<string, StepLinks>();
+const asking = new Set<string>();
+
+/** The AI's links if they fit this recipe, else the guess from the step text. */
+function stepLinks(forRecipe: Recipe, key: string): StepLinks {
+  const ai = linked.get(key);
+  const checked = ai ? normaliseStepLinks(ai, countSteps(forRecipe), flatIngredients(forRecipe).length) : null;
+  return checked ?? guessStepIngredients(forRecipe);
+}
+
+function buildPages(forRecipe: Recipe, key: string): Page[] {
+  const items = flatIngredients(forRecipe);
+  const links = stepLinks(forRecipe, key);
+  let n = 0;
+  return forRecipe.stepGroups.flatMap((group) =>
+    group.steps.map((step) => ({
+      group: group.name,
+      step,
+      ingredients: (links[n++] ?? []).map((i) => items[i]).filter((item): item is Ingredient => item !== undefined),
+    })),
+  );
+}
+
+/** Asks the server for the AI's links (once per version); the open page updates when they come. */
+function fetchLinks(recipeId: string, version: number): void {
+  const key = `${recipeId}:${version}`;
+  if (linked.has(key) || asking.has(key)) return;
+  asking.add(key);
+  api<{ version: number; steps: StepLinks | null }>('GET', `/api/recipes/${recipeId}/step-ingredients`)
+    .then((res) => {
+      if (!res.steps || res.version !== version) return;
+      linked.set(key, res.steps);
+      if (recipe && cookKey === key && $<HTMLDialogElement>('dlg-cook').open) {
+        pages = buildPages(recipe, key);
+        render();
+      }
+    })
+    .catch(() => undefined) // Offline or failed: the guess stays.
+    .finally(() => asking.delete(key));
+}
 
 async function keepAwake(): Promise<void> {
   if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
@@ -35,6 +92,12 @@ async function keepAwake(): Promise<void> {
 function releaseAwake(): void {
   void wakeLock?.release().catch(() => undefined);
   wakeLock = null;
+}
+
+/** The amount, unless it only repeats the name ("Peber, Peber" in an imported list). */
+function amountOf(item: Ingredient): string {
+  const amount = formatIngredientAmount(item);
+  return amount.trim().toLowerCase() === item.name.trim().toLowerCase() ? '' : amount;
 }
 
 function stepMeta(step: Step): string {
@@ -66,7 +129,7 @@ function renderChecklist(): void {
         if (box.checked) checked.add(key);
         else checked.delete(key);
       });
-      const amount = formatIngredientAmount(item);
+      const amount = amountOf(item);
       label.append(box, el('span', 'cook-amount', amount), el('span', 'cook-name', item.note ? `${item.name} (${item.note})` : item.name));
       row.append(label);
       list.append(row);
@@ -79,7 +142,7 @@ function renderStepIngredients(items: Ingredient[]): void {
   list.replaceChildren(
     ...items.map((item) => {
       const row = el('li');
-      const amount = formatIngredientAmount(item);
+      const amount = amountOf(item);
       if (amount) row.append(el('span', 'cook-amount', amount), ' ');
       row.append(el('span', 'cook-name', item.note ? `${item.name} (${item.note})` : item.name));
       return row;
@@ -132,12 +195,12 @@ function go(delta: number): void {
 }
 
 /** Opens cook mode for a recipe (already scaled, if the user scaled it). */
-export function openCook(forRecipe: Recipe, sameRecipe: boolean): void {
+export function openCook(forRecipe: Recipe, sameRecipe: boolean, recipeId: string, version: number): void {
   if (!sameRecipe) checked.clear();
   recipe = forRecipe;
-  pages = forRecipe.stepGroups.flatMap((group, gi) =>
-    group.steps.map((step, si) => ({ group: group.name, step, ingredients: stepIngredients(forRecipe, gi, si) })),
-  );
+  cookKey = `${recipeId}:${version}`;
+  pages = buildPages(forRecipe, cookKey);
+  fetchLinks(recipeId, version);
   const hasIngredients = forRecipe.ingredientGroups.some((g) => g.items.length > 0);
   index = sameRecipe && index < pages.length ? index : hasIngredients ? -1 : 0;
   $('btn-cook-ingredients').setAttribute('aria-expanded', 'false');
